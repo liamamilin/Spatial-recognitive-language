@@ -1,0 +1,3290 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>空间元认知表征体系与最小运行协议 · 交互式学习工作台</title>
+<style>
+  :root {
+    --bg: #f6f7f9;
+    --surface: #ffffff;
+    --surface-muted: #f0f2f5;
+    --border: #dfe3ea;
+    --border-strong: #c5ccd8;
+    --ink: #111622;
+    --ink-2: #465064;
+    --ink-3: #6c778c;
+    --neutral-fill: #e7ebf0;
+    --neutral-stroke: #64748b;
+    --blue: #2563eb;
+    --blue-soft: #eff6ff;
+    --blue-border: #93c5fd;
+    --red: #dc2626;
+    --red-soft: #fef2f2;
+    --red-border: #fca5a5;
+    --green: #059669;
+    --green-soft: #ecfdf5;
+    --radius-sm: 6px;
+    --radius-md: 10px;
+    --radius-lg: 14px;
+    --shadow-sm: 0 1px 2px rgba(17, 22, 34, 0.05);
+    --shadow-md: 0 6px 20px rgba(17, 22, 34, 0.06);
+    --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html, body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 15px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  /* Header & Navigation */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .topbar-inner {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 0 20px;
+    min-height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+
+  .brand-mark {
+    width: 30px;
+    height: 30px;
+    border-radius: 7px;
+    background: var(--ink);
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+  }
+
+  .brand-text {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.15;
+  }
+
+  .brand-title {
+    font-weight: 700;
+    font-size: 14px;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+  }
+
+  .brand-sub {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--ink-3);
+  }
+
+  .nav-tabs {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding: 6px 0;
+  }
+  .nav-tabs::-webkit-scrollbar { display: none; }
+
+  .nav-tab {
+    appearance: none;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--ink-2);
+    font-family: var(--font-sans);
+    font-size: 13px;
+    font-weight: 600;
+    padding: 7px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.16s, color 0.16s, border-color 0.16s;
+  }
+
+  .nav-tab:hover {
+    background: var(--surface-muted);
+    color: var(--ink);
+  }
+
+  .nav-tab.active {
+    background: var(--ink);
+    color: #ffffff;
+  }
+
+  .nav-badge {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    opacity: 0.72;
+    margin-right: 4px;
+  }
+
+  /* Main Container */
+  .main {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 28px 20px 64px;
+  }
+
+  .view-panel {
+    display: none;
+    animation: fadeIn 0.22s ease;
+  }
+  .view-panel.active {
+    display: block;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Typography & Sections */
+  .hero {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 28px 30px;
+    box-shadow: var(--shadow-sm);
+    margin-bottom: 24px;
+    display: grid;
+    grid-template-columns: 1.35fr 1fr;
+    gap: 28px;
+    align-items: center;
+  }
+
+  .kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--blue);
+    background: var(--blue-soft);
+    border: 1px solid var(--blue-border);
+    padding: 3px 9px;
+    border-radius: 999px;
+    margin-bottom: 12px;
+  }
+
+  h1 {
+    font-size: 28px;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+    margin-bottom: 10px;
+    color: var(--ink);
+  }
+
+  .lead {
+    color: var(--ink-2);
+    font-size: 15px;
+    margin-bottom: 18px;
+  }
+
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .btn {
+    appearance: none;
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 13px;
+    font-weight: 600;
+    padding: 8px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.15s ease;
+  }
+
+  .btn:hover {
+    background: var(--surface-muted);
+    border-color: var(--ink-3);
+  }
+
+  .btn-primary {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: #fff;
+  }
+
+  .btn-primary:hover {
+    background: #232b3d;
+    border-color: #232b3d;
+  }
+
+  .btn-blue {
+    background: var(--blue);
+    border-color: var(--blue);
+    color: #fff;
+  }
+
+  .btn-blue:hover {
+    background: #1d4ed8;
+    border-color: #1d4ed8;
+  }
+
+  .btn-red {
+    background: var(--red-soft);
+    border-color: var(--red-border);
+    color: var(--red);
+  }
+
+  .btn-red:hover {
+    background: #fee2e2;
+  }
+
+  .btn-sm {
+    padding: 6px 11px;
+    font-size: 12px;
+  }
+
+  .section-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    margin: 28px 0 14px;
+    flex-wrap: wrap;
+  }
+
+  .section-head:first-child {
+    margin-top: 0;
+  }
+
+  h2 {
+    font-size: 19px;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    color: var(--ink);
+  }
+
+  .section-sub {
+    font-size: 13px;
+    color: var(--ink-3);
+    margin-top: 2px;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 20px 22px;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .card-muted {
+    background: var(--surface-muted);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 14px 16px;
+  }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+  }
+
+  .grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .split-workbench {
+    display: grid;
+    grid-template-columns: 320px minmax(0, 1fr);
+    gap: 18px;
+    align-items: start;
+  }
+
+  /* Blueprint Canvas Surface */
+  .stage-box {
+    background-color: #fafbfc;
+    background-image:
+      linear-gradient(to right, rgba(148, 163, 184, 0.14) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(148, 163, 184, 0.14) 1px, transparent 1px);
+    background-size: 24px 24px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .stage-box svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .stage-tag {
+    position: absolute;
+    top: 10px;
+    left: 12px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--ink-2);
+    background: rgba(255, 255, 255, 0.88);
+    border: 1px solid var(--border);
+    padding: 2px 8px;
+    border-radius: 999px;
+    pointer-events: none;
+  }
+
+  .stage-tag-right {
+    left: auto;
+    right: 12px;
+  }
+
+  /* Segmented Control */
+  .seg-group {
+    display: inline-flex;
+    background: var(--surface-muted);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 3px;
+    gap: 3px;
+    flex-wrap: wrap;
+  }
+
+  .seg-btn {
+    appearance: none;
+    border: none;
+    background: transparent;
+    color: var(--ink-2);
+    font-family: var(--font-sans);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 6px 11px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .seg-btn.active {
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: 0 1px 2px rgba(17, 22, 34, 0.08);
+  }
+
+  /* Layer Stack */
+  .layer-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .layer-item {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 14px 16px;
+    background: var(--surface);
+    cursor: pointer;
+    transition: all 0.16s;
+    text-align: left;
+    width: 100%;
+    font-family: var(--font-sans);
+  }
+
+  .layer-item:hover {
+    border-color: var(--blue-border);
+  }
+
+  .layer-item.active {
+    border-color: var(--blue);
+    background: var(--blue-soft);
+    box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.1);
+  }
+
+  .layer-label {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--blue);
+    margin-bottom: 3px;
+  }
+
+  .layer-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .layer-brief {
+    font-size: 13px;
+    color: var(--ink-2);
+    margin-top: 3px;
+  }
+
+  /* Primitive Selector List */
+  .selector-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .selector-btn {
+    width: 100%;
+    text-align: left;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    border-radius: var(--radius-md);
+    padding: 11px 14px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    transition: all 0.15s;
+    font-family: var(--font-sans);
+  }
+
+  .selector-btn:hover {
+    border-color: var(--border-strong);
+    background: #fafbfd;
+  }
+
+  .selector-btn.active {
+    border-color: var(--ink);
+    background: var(--ink);
+    color: #fff;
+  }
+
+  .selector-btn.active .sel-sub {
+    color: rgba(255, 255, 255, 0.72);
+  }
+
+  .selector-btn.active .sel-pill {
+    background: rgba(255, 255, 255, 0.16);
+    color: #fff;
+  }
+
+  .sel-name {
+    font-weight: 700;
+    font-size: 14px;
+  }
+
+  .sel-sub {
+    font-size: 12px;
+    color: var(--ink-3);
+    margin-top: 1px;
+  }
+
+  .sel-pill {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: var(--surface-muted);
+    color: var(--ink-2);
+    flex-shrink: 0;
+  }
+
+  /* Controls & Sliders */
+  .controls-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    align-items: center;
+    padding: 14px 16px;
+    background: var(--surface-muted);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    margin-top: 14px;
+  }
+
+  .ctrl-group {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 150px;
+    flex: 1;
+  }
+
+  .ctrl-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink-2);
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .ctrl-val {
+    font-family: var(--font-mono);
+    color: var(--ink);
+    font-weight: 700;
+  }
+
+  input[type="range"] {
+    width: 100%;
+    accent-color: var(--blue);
+    cursor: pointer;
+  }
+
+  /* Pill Badges */
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 3px 9px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface-muted);
+    color: var(--ink-2);
+  }
+
+  .pill-blue {
+    background: var(--blue-soft);
+    border-color: var(--blue-border);
+    color: var(--blue);
+  }
+
+  .pill-red {
+    background: var(--red-soft);
+    border-color: var(--red-border);
+    color: var(--red);
+  }
+
+  .pill-green {
+    background: var(--green-soft);
+    border-color: #a7f3d0;
+    color: var(--green);
+  }
+
+  /* Operator Grid */
+  .op-group-title {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    margin: 12px 0 6px;
+    letter-spacing: 0.05em;
+  }
+  .op-group-title:first-child { margin-top: 0; }
+
+  .op-chip-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+  }
+
+  .op-chip {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    border-radius: 8px;
+    padding: 9px 10px;
+    text-align: left;
+    cursor: pointer;
+    transition: all 0.14s;
+    font-family: var(--font-sans);
+  }
+
+  .op-chip:hover {
+    border-color: var(--blue-border);
+  }
+
+  .op-chip.active {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: #fff;
+  }
+
+  .op-chip.active .op-en {
+    color: rgba(255, 255, 255, 0.7);
+  }
+
+  .op-zh {
+    font-size: 13px;
+    font-weight: 700;
+    display: block;
+  }
+
+  .op-en {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--ink-3);
+  }
+
+  /* Protocol Steps */
+  .protocol-steps {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  .p-step {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    border-radius: var(--radius-md);
+    padding: 12px 13px;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.15s;
+    font-family: var(--font-sans);
+  }
+
+  .p-step:hover {
+    border-color: var(--blue-border);
+  }
+
+  .p-step.active {
+    border-color: var(--blue);
+    background: var(--blue-soft);
+  }
+
+  .p-step-num {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--blue);
+    margin-bottom: 4px;
+  }
+
+  .p-step-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  /* Metrics Row */
+  .metrics-row {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 12px;
+  }
+
+  .metric-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+  }
+
+  .metric-k {
+    font-size: 11px;
+    color: var(--ink-3);
+    font-weight: 600;
+  }
+
+  .metric-v {
+    font-family: var(--font-mono);
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--ink);
+    margin-top: 2px;
+  }
+
+  /* Drill UI */
+  .drill-progress-track {
+    height: 8px;
+    background: var(--surface-muted);
+    border-radius: 999px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+
+  .drill-progress-fill {
+    height: 100%;
+    background: var(--blue);
+    width: 0%;
+    transition: width 0.25s ease;
+  }
+
+  .drill-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 14px;
+  }
+
+  .drill-card {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 13px 15px;
+    background: var(--surface);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    transition: border-color 0.15s, background 0.15s;
+  }
+
+  .drill-card.done {
+    border-color: #6ee7b7;
+    background: #f5fdf9;
+  }
+
+  .drill-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .text-input {
+    width: 100%;
+    border: 1px solid var(--border-strong);
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-family: var(--font-sans);
+    font-size: 13px;
+    color: var(--ink);
+    background: var(--surface);
+  }
+
+  .text-input:focus {
+    outline: none;
+    border-color: var(--blue);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+  }
+
+  /* Tables */
+  .table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+
+  th, td {
+    text-align: left;
+    padding: 11px 14px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+
+  th {
+    background: var(--surface-muted);
+    font-weight: 700;
+    color: var(--ink-2);
+    font-size: 12px;
+    white-space: nowrap;
+  }
+
+  tr:last-child td {
+    border-bottom: none;
+  }
+
+  .strike {
+    color: var(--ink-3);
+    text-decoration: line-through;
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: var(--ink);
+    color: #fff;
+    padding: 10px 15px;
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 600;
+    box-shadow: var(--shadow-md);
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(8px);
+    transition: all 0.2s ease;
+    z-index: 80;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* Helper text */
+  .kv-list {
+    display: grid;
+    gap: 10px;
+    margin-top: 12px;
+  }
+
+  .kv-row {
+    display: grid;
+    grid-template-columns: 96px minmax(0, 1fr);
+    gap: 10px;
+    font-size: 13px;
+  }
+
+  .kv-k {
+    color: var(--ink-3);
+    font-weight: 600;
+  }
+
+  .kv-v {
+    color: var(--ink);
+  }
+
+  .callout {
+    border-left: 3px solid var(--blue);
+    background: var(--blue-soft);
+    padding: 12px 14px;
+    border-radius: 0 8px 8px 0;
+    font-size: 13px;
+    color: var(--ink);
+    margin-top: 14px;
+  }
+
+  .callout-red {
+    border-left-color: var(--red);
+    background: var(--red-soft);
+  }
+
+  /* Responsive */
+  @media (max-width: 920px) {
+    .hero, .split-workbench, .grid-2, .grid-3, .drill-list {
+      grid-template-columns: 1fr;
+    }
+    .protocol-steps {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .topbar-inner {
+      flex-direction: column;
+      align-items: stretch;
+      padding: 10px 16px;
+      gap: 6px;
+    }
+  }
+
+  @media (max-width: 560px) {
+    h1 { font-size: 22px; }
+    .hero { padding: 20px; }
+    .protocol-steps, .metrics-row {
+      grid-template-columns: 1fr;
+    }
+    .kv-row {
+      grid-template-columns: 1fr;
+      gap: 2px;
+    }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+          <rect x="3" y="3" width="18" height="18" rx="3" stroke="#94a3b8" stroke-width="1.8" stroke-dasharray="3 2"/>
+          <rect x="7" y="7" width="10" height="10" rx="1.5" fill="#ffffff"/>
+          <path d="M12 12L18 6" stroke="#3b82f6" stroke-width="2.2" stroke-linecap="round"/>
+          <circle cx="18" cy="6" r="2" fill="#ef4444"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <span class="brand-title">空间元认知表征体系</span>
+        <span class="brand-sub">Spatial Metacognitive Language · 5+1</span>
+      </div>
+    </div>
+    <nav class="nav-tabs" aria-label="主导航">
+      <button class="nav-tab active" data-tab="overview"><span class="nav-badge">01</span>定位与架构</button>
+      <button class="nav-tab" data-tab="core"><span class="nav-badge">02</span>5+1 元语言内核</button>
+      <button class="nav-tab" data-tab="operators"><span class="nav-badge">03</span>10 个认知算子</button>
+      <button class="nav-tab" data-tab="lab"><span class="nav-badge">04</span>四步推演实验室</button>
+      <button class="nav-tab" data-tab="practice"><span class="nav-badge">05</span>演练、铁律与术语</button>
+    </nav>
+  </div>
+</header>
+
+<main class="main">
+
+  <!-- ==================== TAB 1: OVERVIEW & ARCHITECTURE ==================== -->
+  <section id="tab-overview" class="view-panel active">
+    <div class="hero">
+      <div>
+        <div class="kicker">Minimal Operational Protocol · 极简可推演心理模型</div>
+        <h1>空间元认知表征体系与最小运行协议</h1>
+        <p class="lead">
+          一套用于<strong>动态理解复杂概念与系统机制</strong>的内在表征框架。目标不是背诵静态定义或名词标签，而是在工作记忆中建立<strong>可扰动、可步进、可极限测试</strong>的极简空间模型。
+        </p>
+        <div class="hero-actions">
+          <button class="btn btn-primary" data-goto="core">探索 5+1 元语言内核 →</button>
+          <button class="btn btn-blue" data-goto="lab">进入四步推演实验室</button>
+          <button class="btn" data-goto="operators">查看 10 个认知算子</button>
+        </div>
+      </div>
+
+      <!-- Scale Invariance Live Mini-Demo -->
+      <div class="card-muted">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
+          <strong style="font-size:13px;">核心连接规则：尺度不变性</strong>
+          <div class="seg-group" id="hero-scale-seg">
+            <button class="seg-btn active" data-scale="macro">宏观全局</button>
+            <button class="seg-btn" data-scale="core">核心交互</button>
+            <button class="seg-btn" data-scale="slice">局部剖面</button>
+          </div>
+        </div>
+        <div class="stage-box" style="height:210px;">
+          <span class="stage-tag" id="hero-scale-tag">CAMERA · 宏观全局视角</span>
+          <svg id="hero-scale-svg" viewBox="0 0 420 210" aria-label="尺度不变性演示"></svg>
+        </div>
+        <p id="hero-scale-caption" style="font-size:12.5px;color:var(--ink-2);margin-top:9px;">
+          镜头拉远时，整个复杂系统被折叠为单个中性<strong>实体（Entity）</strong>，避免工作记忆过载。
+        </p>
+      </div>
+    </div>
+
+    <!-- Why this system: 2 inefficient paths vs SML -->
+    <div class="section-head">
+      <div>
+        <h2>一、解决什么问题：对比三种认知路径</h2>
+        <p class="section-sub">切换下方路径，观察工作记忆中的表征结构差异</p>
+      </div>
+      <div class="seg-group" id="path-compare-seg">
+        <button class="seg-btn active" data-path="phonological">低效路径 1：纯语音复述</button>
+        <button class="seg-btn" data-path="metaphor">低效路径 2：临时隐喻构想</button>
+        <button class="seg-btn" data-path="sml">解决路径：空间元认知语言</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="grid-2" style="align-items:center;">
+        <div class="stage-box" style="min-height:220px;">
+          <span class="stage-tag" id="path-stage-tag">PHONOLOGICAL LOOP</span>
+          <svg id="path-svg" viewBox="0 0 480 220" aria-label="三种认知路径对比图"></svg>
+        </div>
+        <div id="path-detail"></div>
+      </div>
+    </div>
+
+    <!-- Three-Layer Isolated Architecture -->
+    <div class="section-head">
+      <div>
+        <h2>二、三层隔离架构（Layered Architecture）</h2>
+        <p class="section-sub">防止体系随知识积累而膨胀失控，底层原语与上层思维动作严格分层</p>
+      </div>
+    </div>
+
+    <div class="grid-2" style="align-items:stretch;">
+      <div class="layer-stack" id="layer-stack">
+        <button class="layer-item active" data-layer="domain">
+          <div class="layer-label">LAYER 03 · DOMAIN MAPPING LAYER</div>
+          <div class="layer-title">领域映射层</div>
+          <div class="layer-brief">将逻辑、系统论、经济学、软件架构、语法等转译为可扰动动态模型</div>
+        </button>
+        <button class="layer-item" data-layer="application">
+          <div class="layer-label">LAYER 02 · APPLICATION LAYER</div>
+          <div class="layer-title">应用层（认知算子）</div>
+          <div class="layer-brief">组合调用底层原语形成标准动作：替换、变换、对比、反转、分解、组合、抽象、具象、否定、递归</div>
+        </button>
+        <button class="layer-item" data-layer="metalanguage">
+          <div class="layer-label">LAYER 01 · METALANGUAGE CORE</div>
+          <div class="layer-title">元语言层（5 画布原语 + 1 观察者控制器）</div>
+          <div class="layer-brief">思考画布的最小不可分表征单元，不包含具体学科概念或复合思维动作</div>
+        </button>
+      </div>
+      <div class="card" id="layer-detail-card" style="display:flex;flex-direction:column;justify-content:space-between;">
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 2: 5+1 METALANGUAGE CORE ==================== -->
+  <section id="tab-core" class="view-panel">
+    <div class="section-head">
+      <div>
+        <h2>三 &amp; 四、元语言内核与正交视觉资产库（Metalanguage Core &amp; Visual Kit）</h2>
+        <p class="section-sub">严格区分「拓扑形态（Topology）」与「视觉通道（Visual Channel）」，剥离「操作约束（Operational Constraint）」并单列观察者控制器</p>
+      </div>
+      <span class="pill pill-blue">5 Canvas Primitives + 1 Observer Controller</span>
+    </div>
+
+    <!-- 3-Layer Orthogonal Definition Strip -->
+    <div class="grid-3" style="margin-bottom:18px;">
+      <div class="card" style="padding:14px 16px;">
+        <div class="layer-label">01 · TOPOLOGY（换零件）</div>
+        <div style="font-size:14px;font-weight:700;margin-bottom:3px;">拓扑形态（Topology）</div>
+        <p style="font-size:12.5px;color:var(--ink-2);">决定客体的物理/逻辑类型。<strong>禁止随机选择</strong>，由概念属性通过 <code>If-Then</code> 规则唯一触发；建模时锁定。</p>
+      </div>
+      <div class="card" style="padding:14px 16px;">
+        <div class="layer-label">02 · VISUAL CHANNEL（拧旋钮）</div>
+        <div style="font-size:14px;font-weight:700;margin-bottom:3px;">全局 3 视觉通道（≤ 2 / 原语）</div>
+        <p style="font-size:12.5px;color:var(--ink-2);"><strong>量值（Magnitude）</strong>· <strong>极性（Polarity：灰/蓝/红）</strong>· <strong>可见度（Visibility：白盒↔黑盒）</strong>，推演时动态扰动。</p>
+      </div>
+      <div class="card" style="padding:14px 16px;">
+        <div class="layer-label">03 · CONSTRAINT（护栏）</div>
+        <div style="font-size:14px;font-weight:700;margin-bottom:3px;">操作约束（Operational Constraint）</div>
+        <p style="font-size:12.5px;color:var(--ink-2);">防工作记忆过载的使用护栏（如禁止写实纹理、禁止连续影像、禁止自由漫游），彻底从通道中剥离。</p>
+      </div>
+    </div>
+
+    <div class="split-workbench">
+      <div>
+        <div class="op-group-title" style="margin-top:0;">5 画布原语（Canvas Primitives）</div>
+        <div class="selector-list" id="primitive-list"></div>
+        <div class="op-group-title" style="margin-top:14px;">+ 1 观察者控制器（Observer Controller · 单列隔离）</div>
+        <div class="selector-list" id="controller-list"></div>
+        <div class="callout" style="margin-top:14px;">
+          <strong>为何必须纳入「标尺 Scale」与「时间轨 Timeline」？</strong><br>
+          仅靠实体、边界与向量只能画出静止结构图。缺少<strong>时间轨</strong>时，向量会被迫同时表达因果与先后，引发原语冲突；缺少<strong>标尺</strong>时，边际变化、概率权重与临界权衡将失去统一参照系。
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:10px;">
+          <div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <h3 id="prim-title" style="font-size:19px;">实体（Entity）</h3>
+              <span class="pill" id="prim-role-pill">Canvas Primitive 1/5</span>
+            </div>
+            <p id="prim-semantic" style="font-size:13.5px;color:var(--ink-2);margin-top:4px;"></p>
+          </div>
+        </div>
+
+        <!-- Deterministic Topology / Control Trigger Bar -->
+        <div class="card-muted" style="padding:10px 12px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+          <span id="prim-trigger-label" style="font-size:12px;font-weight:700;color:var(--ink-2);">确定性拓扑触发（If-Then · 禁止随机选）：</span>
+          <div class="seg-group" id="prim-variant-seg"></div>
+        </div>
+
+        <div class="stage-box" style="min-height:270px;">
+          <span class="stage-tag" id="prim-stage-tag">TOPOLOGY</span>
+          <span class="stage-tag stage-tag-right" id="prim-cap-tag">VISUAL CHANNELS</span>
+          <svg id="prim-svg" viewBox="0 0 640 270" aria-label="元语言原语交互演示"></svg>
+        </div>
+
+        <div class="controls-bar" id="prim-controls"></div>
+
+        <div class="kv-list" id="prim-specs"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 3: 10 COGNITIVE OPERATORS ==================== -->
+  <section id="tab-operators" class="view-panel">
+    <div class="section-head">
+      <div>
+        <h2>六、应用层：10 个核心认知算子剧场（Core 10 Cognitive Operators）</h2>
+        <p class="section-sub">4 组对偶算子 + 2 个控制算子（核心 10 算子冻结），彼此空间动作完全正交、零原语冲突</p>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+        <div class="seg-group" id="op-mode-seg">
+          <button class="seg-btn active" data-opmode="single">单算子剧场 Single</button>
+          <button class="seg-btn" data-opmode="compare">防冲突双屏对照 Side-by-Side</button>
+        </div>
+        <button class="btn btn-primary btn-sm" id="op-trigger-btn">执行空间动作</button>
+        <button class="btn btn-sm" id="op-reset-btn">复位初始态</button>
+      </div>
+    </div>
+
+    <div class="split-workbench" id="op-single-view">
+      <div class="card" style="padding:16px;" id="op-selector-panel"></div>
+
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
+          <div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <h3 id="op-title" style="font-size:19px;">替换（Replace）</h3>
+              <span class="pill pill-blue" id="op-group-badge">改状态</span>
+              <span class="pill" id="op-prims-badge">实体 + 边界</span>
+            </div>
+            <p id="op-def" style="font-size:13.5px;color:var(--ink-2);margin-top:4px;"></p>
+          </div>
+          <span class="pill" id="op-state-pill">当前：初始态</span>
+        </div>
+
+        <div class="stage-box" style="min-height:290px;">
+          <span class="stage-tag" id="op-stage-tag">SPATIAL OPERATOR</span>
+          <svg id="op-svg" viewBox="0 0 640 290" aria-label="认知算子空间演示"></svg>
+        </div>
+
+        <div class="grid-2" style="margin-top:14px;">
+          <div class="card-muted">
+            <div style="font-size:12px;font-weight:700;color:var(--ink-3);margin-bottom:4px;">防冲突正交辨析（Anti-Collision）</div>
+            <p id="op-contrast" style="font-size:13px;color:var(--ink);"></p>
+          </div>
+          <div class="card-muted">
+            <div style="font-size:12px;font-weight:700;color:var(--ink-3);margin-bottom:4px;">现实对象演练提示（以「项目周会」为例）</div>
+            <p id="op-example" style="font-size:13px;color:var(--ink);"></p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Side-by-Side Anti-Collision View -->
+    <div id="op-compare-view" style="display:none;">
+      <div class="card" style="margin-bottom:14px;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+        <div class="seg-group" id="op-pair-seg">
+          <button class="seg-btn active" data-pair="replace_transform">替换 Replace vs 变换 Transform</button>
+          <button class="seg-btn" data-pair="invert_negate">反转 Invert vs 否定 Negate</button>
+          <button class="seg-btn" data-pair="decompose_abstract">分解 Decompose vs 抽象 Abstract</button>
+        </div>
+        <span class="pill pill-blue" id="op-pair-rule">正交判据：保位换核 vs 同体渐变</span>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <strong id="op-cmp-left-title" style="font-size:16px;">替换（Replace）</strong>
+            <span class="pill" id="op-cmp-left-prims">实体 + 边界</span>
+          </div>
+          <p id="op-cmp-left-def" style="font-size:12.5px;color:var(--ink-2);margin-bottom:10px;"></p>
+          <div class="stage-box" style="min-height:245px;">
+            <svg id="op-cmp-left-svg" viewBox="0 0 640 290" aria-label="左侧对照算子"></svg>
+          </div>
+        </div>
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <strong id="op-cmp-right-title" style="font-size:16px;">变换（Transform）</strong>
+            <span class="pill" id="op-cmp-right-prims">实体 + 时间轨</span>
+          </div>
+          <p id="op-cmp-right-def" style="font-size:12.5px;color:var(--ink-2);margin-bottom:10px;"></p>
+          <div class="stage-box" style="min-height:245px;">
+            <svg id="op-cmp-right-svg" viewBox="0 0 640 290" aria-label="右侧对照算子"></svg>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 4: 4-STEP DYNAMIC SIMULATION LAB ==================== -->
+  <section id="tab-lab" class="view-panel">
+    <div class="section-head">
+      <div>
+        <h2>五 &amp; 七、四步动态推演法 · 跨领域实验室</h2>
+        <p class="section-sub">只有当模型能响应参数扰动并预测连锁结果时，才构成真正的理解（严格遵守同屏活跃实体 ≤ 3）</p>
+      </div>
+      <div class="seg-group" id="lab-case-seg">
+        <button class="seg-btn active" data-case="survivorship">实例 1：幸存者偏差</button>
+        <button class="seg-btn" data-case="pathdep">实例 2：路径依赖</button>
+        <button class="seg-btn" data-case="negfeedback">实例 3：负反馈稳态</button>
+        <button class="seg-btn" data-case="sandbox">自由推演沙盒 (Entity ≤ 3)</button>
+      </div>
+    </div>
+
+    <!-- 4-Step Protocol Strip -->
+    <div class="protocol-steps" id="lab-steps">
+      <button class="p-step active" data-step="0">
+        <div class="p-step-num">STEP 01</div>
+        <div class="p-step-title">提取核心机制</div>
+      </button>
+      <button class="p-step" data-step="1">
+        <div class="p-step-num">STEP 02</div>
+        <div class="p-step-title">装填默认件 (实体 ≤ 3)</div>
+      </button>
+      <button class="p-step" data-step="2">
+        <div class="p-step-num">STEP 03</div>
+        <div class="p-step-title">施加扰动并步进推演</div>
+      </button>
+      <button class="p-step" data-step="3">
+        <div class="p-step-num">STEP 04</div>
+        <div class="p-step-title">极限压力测试</div>
+      </button>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px;">
+        <div>
+          <h3 id="lab-case-title" style="font-size:18px;">幸存者偏差（Survivorship Bias）—— 信息过滤型机制</h3>
+          <p id="lab-step-text" style="font-size:13.5px;color:var(--ink-2);margin-top:3px;"></p>
+        </div>
+        <span class="pill" id="lab-mastery-badge">等待施加扰动验证</span>
+      </div>
+
+      <div class="stage-box" style="min-height:310px;">
+        <span class="stage-tag" id="lab-stage-tag">DYNAMIC MODEL</span>
+        <span class="stage-tag stage-tag-right" id="lab-entity-cap">同屏活跃实体 ≤ 3 ✓</span>
+        <svg id="lab-svg" viewBox="0 0 760 310" aria-label="跨领域动态推演画布"></svg>
+      </div>
+
+      <div class="controls-bar" id="lab-controls"></div>
+      <div class="metrics-row" id="lab-metrics"></div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 5: PRACTICE, RULES & GLOSSARY ==================== -->
+  <section id="tab-practice" class="view-panel">
+    <div class="section-head">
+      <div>
+        <h2>八、单对象全算子演练（内化训练器）</h2>
+        <p class="section-sub">放弃口头背诵算子词表：选定一个现实对象，依次对其执行 10 个标准空间操作</p>
+      </div>
+      <span class="pill pill-blue" id="drill-counter">已完成 0 / 10</span>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px;">
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;flex:1;">
+          <span style="font-size:13px;font-weight:700;color:var(--ink-2);">当前演练对象：</span>
+          <div class="seg-group" id="drill-preset-seg">
+            <button class="seg-btn active" data-obj="一次项目周会">一次项目周会</button>
+            <button class="seg-btn" data-obj="一项日常习惯">一项日常习惯</button>
+            <button class="seg-btn" data-obj="一个 API 接口">一个 API 接口</button>
+            <button class="seg-btn" data-obj="一次租房决策">一次租房决策</button>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <input type="text" id="drill-custom-input" class="text-input" placeholder="或输入自定义对象..." style="width:185px;">
+          <button class="btn btn-sm" id="drill-reset-btn">清空进度</button>
+        </div>
+      </div>
+
+      <div class="drill-progress-track">
+        <div class="drill-progress-fill" id="drill-progress-fill"></div>
+      </div>
+
+      <div class="drill-list" id="drill-list"></div>
+    </div>
+
+    <!-- Boundary Conditions & Iron Rules -->
+    <div class="section-head">
+      <div>
+        <h2>适用边界与三条执行铁律</h2>
+        <p class="section-sub">明确能力边界，防止把三维空间直觉误用到高维反直觉形式系统</p>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;">
+          <span class="pill pill-green">高适配区</span>
+          <strong style="font-size:15px;">可还原为机制与作用力的知识</strong>
+        </div>
+        <p style="font-size:13.5px;color:var(--ink-2);margin-bottom:14px;">
+          逻辑推演、系统动力学、软件架构、经济学机制、博弈与权衡决策、语言语法结构等可拆解为「对象、边界、作用力、尺度与时序」的系统性知识。
+        </p>
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+          <span class="pill pill-red">明确失效区</span>
+          <strong style="font-size:15px;">禁止强行几何化的领域</strong>
+        </div>
+        <ul style="padding-left:18px;font-size:13.5px;color:var(--ink-2);display:grid;gap:6px;">
+          <li><strong>反直觉高维形式系统：</strong>量子叠加态、高维流形、非欧几何。三维经典物理直觉会产生系统性误导，须交回形式化数学符号处理。</li>
+          <li><strong>纯离散事实与审美体验：</strong>历史纪年、专有名词、诗歌韵律与情感张力缺乏可推演力学结构。</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <strong style="font-size:15px;display:block;margin-bottom:12px;">三条执行铁律</strong>
+        <div style="display:grid;gap:10px;">
+          <div class="card-muted">
+            <strong style="font-size:13.5px;">01. 极简抽象优先，禁止写实渲染</strong>
+            <p style="font-size:12.5px;color:var(--ink-2);margin-top:3px;">严禁为实体添加具体纹理、人物面貌或故事情节，避免视觉细节迅速挤占工作记忆。</p>
+          </div>
+          <div class="card-muted">
+            <strong style="font-size:13.5px;">02. 认知超载时先折叠降维，禁止扩容内核</strong>
+            <p style="font-size:12.5px;color:var(--ink-2);margin-top:3px;">画布混乱通常源于同屏实体超过 3 个。切回宏观视角套用边界合并组件，严禁向 5+1 内核随意新增原语。</p>
+          </div>
+          <div class="card-muted">
+            <strong style="font-size:13.5px;">03. 以「可扰动推演」作为唯一掌握标准</strong>
+            <p style="font-size:12.5px;color:var(--ink-2);margin-top:3px;">脱离资料后若脑中仅剩静止图形即未理解；唯有能调节关键参数并预判另一端联动变化，方为有效内化。</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Locked Architectural Decisions -->
+    <div class="section-head">
+      <div>
+        <h2>体系定稿决议（Locked Architectural Decisions）</h2>
+        <p class="section-sub">两项核心边界已收敛定稿，同时保留对照切换以便复盘</p>
+      </div>
+      <span class="pill pill-green">已拍板收敛 · v1.0 Locked</span>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <div class="kicker" style="margin-bottom:0;">定稿决议 01 · OPERATOR LIBRARY</div>
+          <span class="pill pill-green">已锁定</span>
+        </div>
+        <h3 style="font-size:15px;margin-bottom:6px;">核心 10 算子冻结 + 领域层按需扩展</h3>
+        <p style="font-size:13px;color:var(--ink-2);margin-bottom:12px;">
+          日常内化训练严格锁定这 10 个核心算子（Core 10 Frozen）防止膨胀；学科专用复合动作（如「映射 Map」「均衡 Equilibrate」）下放至第 3 层领域映射层。
+        </p>
+        <div class="seg-group" id="decision-op-seg">
+          <button class="seg-btn active" data-val="fixed">核心 10 算子冻结（定稿）</button>
+          <button class="seg-btn" data-val="open">开放扩展对比视图</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <div class="kicker" style="margin-bottom:0;">定稿决议 02 · ENTITY CAP ≤ 3</div>
+          <span class="pill pill-green">已锁定</span>
+        </div>
+        <h3 style="font-size:15px;margin-bottom:6px;">三实体硬上限，不设特例（Hard Cap, No Exception）</h3>
+        <p style="font-size:13px;color:var(--ink-2);margin-bottom:12px;">
+          从 3 个实体放到 4 个，两两连线会从 3 条暴涨至 6 条导致工作记忆崩盘。多方博弈一律按「主体 A + 关键对手 B + 其余折叠为环境边界 C」拆视图，大量同质个体则套用「同质集合聚合规则」。
+        </p>
+        <div class="seg-group" id="decision-cap-seg">
+          <button class="seg-btn active" data-val="strict">硬上限 ≤ 3，强制折叠（定稿）</button>
+          <button class="seg-btn" data-val="exception">特例放宽对比视图</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Terminology Purification Table -->
+    <div class="section-head">
+      <div>
+        <h2>关键概念与表述替换核对表</h2>
+        <p class="section-sub">剥离计算机硬件隐喻、日常器物比喻与口语化修饰，建立跨语境稳定的正式术语</p>
+      </div>
+      <input type="text" id="glossary-search" class="text-input" placeholder="筛选术语或替换理由..." style="width:240px;">
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>原表述（讨论稿）</th>
+            <th>净化后正式表述</th>
+            <th>替换理由</th>
+          </tr>
+        </thead>
+        <tbody id="glossary-tbody"></tbody>
+      </table>
+    </div>
+  </section>
+
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  // ==================== SHARED UTILITIES ====================
+  const $ = (sel, root = document) => root.querySelector(sel);
+  const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+
+  let toastTimer = null;
+  function showToast(msg) {
+    const el = $('#toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+  }
+
+  function safeStorageGet(key, fallback) {
+    try {
+      const raw = localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : fallback;
+    } catch (e) {
+      return fallback;
+    }
+  }
+
+  function safeStorageSet(key, val) {
+    try {
+      localStorage.setItem(key, JSON.stringify(val));
+    } catch (e) {}
+  }
+
+  // ==================== NAVIGATION ====================
+  let feedbackAnimId = null;
+
+  function switchTab(tabId) {
+    $$('.nav-tab').forEach(btn => btn.classList.toggle('active', btn.dataset.tab === tabId));
+    $$('.view-panel').forEach(p => p.classList.toggle('active', p.id === 'tab-' + tabId));
+    if (tabId === 'lab' && currentLabCase === 'negfeedback') {
+      startFeedbackLoop();
+    } else {
+      stopFeedbackLoop();
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  $$('.nav-tab').forEach(btn => {
+    btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+  });
+
+  $$('[data-goto]').forEach(btn => {
+    btn.addEventListener('click', () => switchTab(btn.dataset.goto));
+  });
+
+  // ==================== TAB 1: SCALE INVARIANCE DEMO ====================
+  const scaleMeta = {
+    macro: {
+      tag: 'CAMERA · 宏观全局视角',
+      caption: '镜头拉远时，整个复杂系统被折叠为单个中性<strong>实体（Entity）</strong>，将同屏活跃实体控制在 ≤ 3 的工作记忆上限内。'
+    },
+    core: {
+      tag: 'CAMERA · 核心交互视角',
+      caption: '镜头拉近进入内部，原实体外壳自动展开为透明<strong>边界（Boundary）</strong>，显现内部 3 个核心子实体与主作用向量。'
+    },
+    slice: {
+      tag: 'CAMERA · 局部剖面视角',
+      caption: '切面穿透子边界内部，直接观察局部实体的临界标尺与内部阻尼机制，同时隐藏外部无关细节。'
+    }
+  };
+
+  function renderHeroScale(mode) {
+    const svg = $('#hero-scale-svg');
+    $('#hero-scale-tag').textContent = scaleMeta[mode].tag;
+    $('#hero-scale-caption').innerHTML = scaleMeta[mode].caption;
+
+    if (mode === 'macro') {
+      svg.innerHTML = `
+        <defs>
+          <marker id="hs-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M0,1 L9,5 L0,9 z" fill="#2563eb"/>
+          </marker>
+        </defs>
+        <rect x="44" y="84" width="66" height="44" rx="6" fill="#e7ebf0" stroke="#64748b" stroke-width="1.8"/>
+        <text x="77" y="110" text-anchor="middle" font-size="11" font-weight="700" fill="#465064">外部输入</text>
+        <line x1="114" y1="106" x2="156" y2="106" stroke="#2563eb" stroke-width="2.5" marker-end="url(#hs-blue)"/>
+        <rect x="162" y="64" width="96" height="84" rx="9" fill="#ffffff" stroke="#111622" stroke-width="2.2"/>
+        <text x="210" y="102" text-anchor="middle" font-size="13" font-weight="700" fill="#111622">目标系统</text>
+        <text x="210" y="120" text-anchor="middle" font-size="10.5" fill="#64748b">折叠为单实体</text>
+        <line x1="262" y1="106" x2="304" y2="106" stroke="#2563eb" stroke-width="2.5" marker-end="url(#hs-blue)"/>
+        <rect x="310" y="84" width="66" height="44" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+        <text x="343" y="110" text-anchor="middle" font-size="11" font-weight="700" fill="#2563eb">系统输出</text>
+      `;
+    } else if (mode === 'core') {
+      svg.innerHTML = `
+        <defs>
+          <marker id="hs-blue2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M0,1 L9,5 L0,9 z" fill="#2563eb"/>
+          </marker>
+          <marker id="hs-red2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M0,1 L9,5 L0,9 z" fill="#dc2626"/>
+          </marker>
+        </defs>
+        <rect x="36" y="34" width="348" height="154" rx="14" fill="rgba(255,255,255,0.68)" stroke="#111622" stroke-width="2" stroke-dasharray="6 4"/>
+        <text x="50" y="54" font-size="11" font-weight="700" fill="#465064">原实体外壳展开 → 透明边界（Boundary）</text>
+        <rect x="64" y="88" width="68" height="50" rx="6" fill="#e7ebf0" stroke="#64748b" stroke-width="1.8"/>
+        <text x="98" y="117" text-anchor="middle" font-size="12" font-weight="700" fill="#111622">子实体 A</text>
+        <line x1="136" y1="113" x2="170" y2="113" stroke="#2563eb" stroke-width="2.6" marker-end="url(#hs-blue2)"/>
+        <rect x="176" y="88" width="68" height="50" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+        <text x="210" y="117" text-anchor="middle" font-size="12" font-weight="700" fill="#2563eb">子实体 B</text>
+        <line x1="248" y1="113" x2="282" y2="113" stroke="#2563eb" stroke-width="2.6" marker-end="url(#hs-blue2)"/>
+        <rect x="288" y="88" width="68" height="50" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8"/>
+        <text x="322" y="117" text-anchor="middle" font-size="12" font-weight="700" fill="#dc2626">子实体 C</text>
+        <path d="M322 142 C322 172, 98 172, 98 143" fill="none" stroke="#dc2626" stroke-width="2" stroke-dasharray="4 3" marker-end="url(#hs-red2)"/>
+      `;
+    } else {
+      svg.innerHTML = `
+        <rect x="44" y="34" width="332" height="154" rx="10" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>
+        <line x1="44" y1="68" x2="376" y2="68" stroke="#dfe3ea" stroke-width="1"/>
+        <text x="58" y="55" font-size="11.5" font-weight="700" fill="#2563eb">子实体 B · 局部剖面（Slice）</text>
+        <rect x="70" y="92" width="110" height="68" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="1.6"/>
+        <rect x="70" y="122" width="110" height="38" rx="0" fill="rgba(37,99,235,0.22)"/>
+        <text x="125" y="116" text-anchor="middle" font-size="11" font-weight="700" fill="#1e40af">内部资源液柱</text>
+        <text x="125" y="146" text-anchor="middle" font-size="10.5" fill="#1e3a8a">当前负载 62%</text>
+        <line x1="210" y1="128" x2="350" y2="128" stroke="#cbd5e1" stroke-width="6" stroke-linecap="round"/>
+        <line x1="210" y1="128" x2="296" y2="128" stroke="#2563eb" stroke-width="6" stroke-linecap="round"/>
+        <line x1="316" y1="108" x2="316" y2="148" stroke="#dc2626" stroke-width="2.5"/>
+        <text x="316" y="102" text-anchor="middle" font-size="10" font-weight="700" fill="#dc2626">临界红线</text>
+        <circle cx="296" cy="128" r="6" fill="#111622"/>
+        <text x="280" y="164" text-anchor="middle" font-size="11" fill="#465064">局部标尺：距失效边界 14%</text>
+      `;
+    }
+  }
+
+  $('#hero-scale-seg').addEventListener('click', (e) => {
+    const btn = e.target.closest('.seg-btn');
+    if (!btn) return;
+    $$('#hero-scale-seg .seg-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderHeroScale(btn.dataset.scale);
+  });
+
+  // ==================== TAB 1: 3 PATHS COMPARISON ====================
+  const pathData = {
+    phonological: {
+      tag: 'PHONOLOGICAL LOOP · 纯语音复述',
+      title: '低效路径 1：纯语音复述（Phonological Loop 依赖）',
+      badge: '<span class="pill pill-red">缺乏空间抓手</span>',
+      desc: '通过反复默念词汇与定义强化记忆。纯符号序列在工作记忆中衰减极快，无法形成可操控结构，内化慢且难以跨学科迁移。',
+      bullets: [
+        '只能线性回放文字符号，无法施加参数扰动',
+        '概念一多就互相覆盖，缺少空间位置锚定',
+        '脱离原文后无法推演边界失效条件'
+      ],
+      svg: `
+        <rect x="28" y="48" width="424" height="44" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+        <text x="44" y="75" font-size="13" fill="#64748b" font-family="monospace">“路径依赖是指一旦进入某一路径就会产生报酬递增...”</text>
+        <rect x="28" y="106" width="424" height="44" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" opacity="0.65"/>
+        <text x="44" y="133" font-size="13" fill="#94a3b8" font-family="monospace">“路径依赖是指... 报酬递增... 锁定效应...”</text>
+        <rect x="28" y="164" width="424" height="36" rx="8" fill="#fef2f2" stroke="#fca5a5" stroke-width="1.5"/>
+        <text x="240" y="187" text-anchor="middle" font-size="12" font-weight="700" fill="#dc2626">工作记忆纯语音环路衰减 · 无法直接推演</text>
+      `
+    },
+    metaphor: {
+      tag: 'AD-HOC METAPHORS · 临时隐喻构想',
+      title: '低效路径 2：临时隐喻构想（Ad-hoc Metaphors）',
+      badge: '<span class="pill pill-red">原语冲突 + 二次解码</span>',
+      desc: '针对单个概念即兴编造画面，虽借助了视空间画板，但因缺乏统一正交约束，在复杂推理时必然触发两类结构性缺陷：',
+      bullets: [
+        '<strong>原语冲突（Primitive Collision）</strong>：把「替换」与「反转」都想象成两物体交换位置，高速推理时极易串义。',
+        '<strong>符号二次解码开销</strong>：混入「×」「≠」等二维平面符号表示否定，迫使大脑额外做一次文字符号解码。'
+      ],
+      svg: `
+        <rect x="24" y="42" width="204" height="148" rx="10" fill="#fff" stroke="#fca5a5" stroke-width="1.6"/>
+        <text x="126" y="64" text-anchor="middle" font-size="12" font-weight="700" fill="#dc2626">缺陷 1：原语冲突</text>
+        <rect x="52" y="92" width="42" height="36" rx="5" fill="#e7ebf0" stroke="#64748b"/>
+        <text x="73" y="114" text-anchor="middle" font-size="12" font-weight="700" fill="#111622">A</text>
+        <rect x="158" y="92" width="42" height="36" rx="5" fill="#eff6ff" stroke="#2563eb"/>
+        <text x="179" y="114" text-anchor="middle" font-size="12" font-weight="700" fill="#2563eb">B</text>
+        <path d="M100 100 Q126 78 152 100" fill="none" stroke="#dc2626" stroke-width="2"/>
+        <path d="M152 120 Q126 142 100 120" fill="none" stroke="#dc2626" stroke-width="2"/>
+        <text x="126" y="168" text-anchor="middle" font-size="11" fill="#465064">是「替换」还是「反转」？</text>
+
+        <rect x="252" y="42" width="204" height="148" rx="10" fill="#fff" stroke="#fca5a5" stroke-width="1.6"/>
+        <text x="354" y="64" text-anchor="middle" font-size="12" font-weight="700" fill="#dc2626">缺陷 2：符号二次解码</text>
+        <rect x="314" y="84" width="80" height="54" rx="6" fill="#e7ebf0" stroke="#64748b"/>
+        <line x1="326" y1="94" x2="382" y2="128" stroke="#dc2626" stroke-width="4" stroke-linecap="round"/>
+        <line x1="382" y1="94" x2="326" y2="128" stroke="#dc2626" stroke-width="4" stroke-linecap="round"/>
+        <text x="354" y="168" text-anchor="middle" font-size="11" fill="#465064">打“×”依赖平面文字符号解码</text>
+      `
+    },
+    sml: {
+      tag: 'SPATIAL METACOGNITIVE LANGUAGE · 正交内核',
+      title: '解决路径：固化极简、正交的空间元认知语言',
+      badge: '<span class="pill pill-green">5+1 内核 + 默认件 + 四步协议</span>',
+      desc: '用 5 种画布原语 + 1 个观察者控制器建立无冲突空间语法，强制使用极简默认几何体消除想象负担，并以「可扰动推演」检验真理解。',
+      bullets: [
+        '<strong>正交无冲突</strong>：替换（保位换核）与反转（箭头调转 180°）空间动作彻底分离',
+        '<strong>零二次解码</strong>：否定 = 挖空或反选边界外补集，直接调用空间直觉',
+        '<strong>严格降维</strong>：同屏活跃实体 ≤ 3，超载即切回宏观视角折叠打包'
+      ],
+      svg: `
+        <defs>
+          <marker id="sml-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M0,1 L9,5 L0,9 z" fill="#2563eb"/>
+          </marker>
+        </defs>
+        <rect x="34" y="42" width="412" height="146" rx="12" fill="rgba(255,255,255,0.75)" stroke="#111622" stroke-width="1.8" stroke-dasharray="5 4"/>
+        <text x="48" y="62" font-size="11" font-weight="700" fill="#465064">边界 Boundary</text>
+        <rect x="66" y="84" width="66" height="46" rx="6" fill="#e7ebf0" stroke="#64748b" stroke-width="1.8"/>
+        <text x="99" y="111" text-anchor="middle" font-size="11" font-weight="700" fill="#111622">实体 A</text>
+        <line x1="138" y1="107" x2="212" y2="107" stroke="#2563eb" stroke-width="3" marker-end="url(#sml-b)"/>
+        <text x="175" y="96" text-anchor="middle" font-size="10.5" font-weight="700" fill="#2563eb">向量 Vector</text>
+        <rect x="220" y="84" width="66" height="46" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+        <text x="253" y="111" text-anchor="middle" font-size="11" font-weight="700" fill="#2563eb">实体 B</text>
+        <line x1="312" y1="107" x2="424" y2="107" stroke="#cbd5e1" stroke-width="5" stroke-linecap="round"/>
+        <line x1="386" y1="90" x2="386" y2="124" stroke="#dc2626" stroke-width="2.5"/>
+        <circle cx="364" cy="107" r="5.5" fill="#111622"/>
+        <text x="368" y="142" text-anchor="middle" font-size="10.5" fill="#465064">标尺 Scale + 红线</text>
+        <text x="240" y="174" text-anchor="middle" font-size="11" font-family="monospace" fill="#2563eb">[T-1 初始] → [T0 触发] → [T+1 结果]</text>
+      `
+    }
+  };
+
+  function renderPathCompare(key) {
+    const d = pathData[key];
+    $('#path-stage-tag').textContent = d.tag;
+    $('#path-svg').innerHTML = d.svg;
+    $('#path-detail').innerHTML = `
+      <div style="margin-bottom:8px;">${d.badge}</div>
+      <h3 style="font-size:17px;margin-bottom:8px;">${d.title}</h3>
+      <p style="font-size:13.5px;color:var(--ink-2);margin-bottom:12px;">${d.desc}</p>
+      <ul style="padding-left:18px;display:grid;gap:7px;font-size:13.5px;color:var(--ink);">
+        ${d.bullets.map(b => `<li>${b}</li>`).join('')}
+      </ul>
+    `;
+  }
+
+  $('#path-compare-seg').addEventListener('click', (e) => {
+    const btn = e.target.closest('.seg-btn');
+    if (!btn) return;
+    $$('#path-compare-seg .seg-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderPathCompare(btn.dataset.path);
+  });
+
+  // ==================== TAB 1: 3-LAYER ARCHITECTURE ====================
+  const layerData = {
+    domain: {
+      badge: 'LAYER 03 · 领域映射层',
+      title: '把具体学科知识转译为画布上的动态模型',
+      rule: '只做转译与扰动验证，不反向污染底层原语库。',
+      items: [
+        '经济学与博弈论：路径依赖、边际递减、外部性',
+        '信息论与统计学：幸存者偏差、贝叶斯更新、信噪比',
+        '系统动力学与工程：负反馈稳态、延迟震荡、微服务隔离',
+        '语言与逻辑语法：主客倒置、作用域边界、递归终止条件'
+      ],
+      ctaText: '前往「四步推演实验室」体验实例 →',
+      ctaTab: 'lab'
+    },
+    application: {
+      badge: 'LAYER 02 · 应用层（认知算子）',
+      title: '组合调用底层原语形成的标准思维动作',
+      rule: '认知算子属于元语言的组合应用，而非元语本身，确保底层不膨胀。',
+      items: [
+        '改状态对偶：替换（Replace） ↔ 变换（Transform）',
+        '看关系对偶：对比（Compare） ↔ 反转（Invert）',
+        '变粒度对偶：分解（Decompose） ↔ 组合（Compose）',
+        '变维度对偶：抽象（Abstract） ↔ 具象（Concretize）',
+        '控制流算子：否定（Negate） · 递归（Recurse）'
+      ],
+      ctaText: '前往「10 个认知算子剧场」演练动作 →',
+      ctaTab: 'operators'
+    },
+    metalanguage: {
+      badge: 'LAYER 01 · 元语言层（5+1 内核）',
+      title: '构成思考画布的最小不可分表征单元',
+      rule: '严格锁定 5 画布原语 + 1 观察者控制器，少则表达残缺，多则超出工作记忆瞬时上限。',
+      items: [
+        '画布客体（5）：实体 Entity · 边界 Boundary · 向量 Vector · 标尺 Scale · 时间轨 Timeline',
+        '观察者控制器（1）：镜头 Camera（变焦 Zoom / 移位 Orbit & Pan / 切面 Slice）',
+        '核心连接规则：尺度不变性（实体与边界随观察尺度相互转化）'
+      ],
+      ctaText: '前往「5+1 元语言内核」操控默认资产 →',
+      ctaTab: 'core'
+    }
+  };
+
+  function renderLayerDetail(key) {
+    const d = layerData[key];
+    $('#layer-detail-card').innerHTML = `
+      <div>
+        <span class="pill pill-blue" style="margin-bottom:10px;">${d.badge}</span>
+        <h3 style="font-size:18px;margin-bottom:8px;">${d.title}</h3>
+        <div class="callout" style="margin:0 0 14px;"><strong>隔离边界：</strong>${d.rule}</div>
+        <ul style="padding-left:18px;display:grid;gap:8px;font-size:13.5px;color:var(--ink-2);">
+          ${d.items.map(i => `<li>${i}</li>`).join('')}
+        </ul>
+      </div>
+      <div style="margin-top:18px;">
+        <button class="btn btn-primary" id="layer-cta-btn">${d.ctaText}</button>
+      </div>
+    `;
+    $('#layer-cta-btn').addEventListener('click', () => switchTab(d.ctaTab));
+  }
+
+  $('#layer-stack').addEventListener('click', (e) => {
+    const item = e.target.closest('.layer-item');
+    if (!item) return;
+    $$('#layer-stack .layer-item').forEach(el => el.classList.remove('active'));
+    item.classList.add('active');
+    renderLayerDetail(item.dataset.layer);
+  });
+
+  // ==================== TAB 2: 5+1 METALANGUAGE CORE ====================
+  const primitives = [
+    {
+      id: 'entity',
+      kind: 'primitive',
+      zh: '实体',
+      en: 'Entity',
+      role: 'Canvas Primitive 1/5',
+      semantic: '存在、载体、局部状态（是什么 / What exists）',
+      defaultTopology: '方块（Block）',
+      variants: [
+        { id: 'block', label: '离散个体 → 方块 Block' },
+        { id: 'fluid', label: '连续可分流资源 → 液槽 Fluid Column' },
+        { id: 'slot', label: '未赋值接口/变量 → 空槽 Placeholder Slot' }
+      ],
+      trigger: '离散个体 → 方块（Block）；连续可分流资源（资金/流量/注意力）→ 液槽（Fluid Column）；未赋值接口/变量 → 空槽（Placeholder Slot）',
+      channels: '量值（Magnitude：体积/液位） + 极性（Polarity：灰 Neutral / 蓝 Positive / 红 Negative）',
+      channelShort: 'Channels: Magnitude + Polarity (2/2)',
+      constraint: '禁止写实纹理与叙事细节（No Realistic Texture）'
+    },
+    {
+      id: 'boundary',
+      kind: 'primitive',
+      zh: '边界',
+      en: 'Boundary',
+      role: 'Canvas Primitive 2/5',
+      semantic: '集合、归属、隔离、内外补集（谁在内、谁在外 / Inclusion & Isolation）',
+      defaultTopology: '封闭容器（Closed Container）',
+      variants: [
+        { id: 'container', label: '硬隔离/集合归属 → 封闭容器 Closed Container' },
+        { id: 'filter', label: '准入/筛选过滤 → 滤网 Perforated Filter' }
+      ],
+      trigger: '硬隔离与集合归属 → 封闭容器（Closed Container）；涉及准入、筛选或信息过滤 → 滤网（Perforated Filter）',
+      channels: '可见度（Visibility：白盒 Visible ↔ 黑盒 Opaque） + 量值（Magnitude：滤网孔径 Aperture，仅滤网拓扑）',
+      channelShort: 'Channels: Visibility (+ Aperture)',
+      constraint: '仅界定内外归属，不承载因果推力（Isolation Only）'
+    },
+    {
+      id: 'vector',
+      kind: 'primitive',
+      zh: '向量',
+      en: 'Vector',
+      role: 'Canvas Primitive 3/5',
+      semantic: '静态关系、指向、因果驱动或反向阻尼（谁作用于谁 / Force & Direction）',
+      defaultTopology: '有向箭头（Directed Arrow · 唯一拓扑）',
+      variants: [
+        { id: 'arrow', label: '唯一拓扑（Single Topology）：有向箭头 Directed Arrow' }
+      ],
+      trigger: '无拓扑切换（Single Topology）；驱动、中性指向与反向阻尼完全由「极性（Polarity）」视觉通道统一编码',
+      channels: '量值（Magnitude：箭头粗细 Thickness） + 极性（Polarity：蓝 Positive 驱动 / 灰 Neutral 指向 / 红 Negative 阻尼）',
+      channelShort: 'Channels: Magnitude + Polarity (2/2)',
+      constraint: '仅表达作用力或关系，不得兼任时间先后（No Temporal Overload）'
+    },
+    {
+      id: 'scale',
+      kind: 'primitive',
+      zh: '标尺',
+      en: 'Scale',
+      role: 'Canvas Primitive 4/5',
+      semantic: '差值、权重、概率分布、临界阈值（量级与临界点在哪 / Metric & Threshold）',
+      defaultTopology: '临界滑轨（Threshold Rail）',
+      variants: [
+        { id: 'rail', label: '单指标进度/临界判定 → 临界滑轨 Threshold Rail' },
+        { id: 'lever', label: '双向收益代价权衡 → 双向天平 Balance Lever' }
+      ],
+      trigger: '单指标进度或临界判定 → 临界滑轨（Threshold Rail）；收益与代价的双向权衡 → 双向天平（Balance Lever）',
+      channels: '量值（Magnitude：当前读数 / 权重差） + 极性（Polarity：红线临界阈值 Critical Threshold）',
+      channelShort: 'Channels: Magnitude + Polarity (2/2)',
+      constraint: '必须具备明确基准线或临界点（Explicit Baseline / Redline）'
+    },
+    {
+      id: 'timeline',
+      kind: 'primitive',
+      zh: '时间轨',
+      en: 'Timeline',
+      role: 'Canvas Primitive 5/5',
+      semantic: '先后顺序、滞后、状态演变、反馈循环（随时间如何变化 / Temporal Evolution）',
+      defaultTopology: '线性关键帧轨（Linear Keyframe Track）[T-1 → T0 → T+1]',
+      variants: [
+        { id: 'linear', label: '单向状态演化 → 线性关键帧轨 Linear Keyframe Track' },
+        { id: 'loop', label: '输出回流影响输入 → 闭环反馈轨 Closed Feedback Loop' }
+      ],
+      trigger: '单向演化 → 线性关键帧轨（Linear Keyframe Track）；输出回流影响输入 → 闭环反馈轨（Closed Feedback Loop）',
+      channels: '量值（Magnitude：离散步进 Step Index / 反馈延迟跨度 Lag）',
+      channelShort: 'Channel: Magnitude (Step / Lag)',
+      constraint: '严禁构想连续影像，仅保留状态跃迁节点（Discrete Keyframes Only）'
+    },
+    {
+      id: 'camera',
+      kind: 'controller',
+      zh: '镜头',
+      en: 'Camera',
+      role: 'Observer Controller (+1 · 非画布客体)',
+      semantic: '独立于画布的观察视角接口（不参与画布内部作用，不挂载视觉通道）',
+      defaultTopology: '无几何拓扑（独立观察者控制器 / Non-Canvas Controller）',
+      variants: [
+        { id: 'macro', label: '宏观全局 Macro' },
+        { id: 'core', label: '核心交互 Core' },
+        { id: 'slice', label: '局部剖面 Slice' }
+      ],
+      trigger: '观察尺度（Zoom Level）：宏观全局（Macro）/ 核心交互（Core）/ 局部剖面（Slice）',
+      channels: '控制参数（Control Parameters）：观察尺度（Zoom Level） + 观察方位（Viewpoint：Front / Rear）',
+      channelShort: 'Controller: Zoom Level + Viewpoint',
+      constraint: '严禁无约束自由漫游（No Free-Roam），仅在固定三档尺度间切变'
+    }
+  ];
+
+  const primState = {
+    activeId: 'entity',
+    variant: {
+      entity: 'block',
+      boundary: 'container',
+      vector: 'arrow',
+      scale: 'rail',
+      timeline: 'linear',
+      camera: 'core'
+    },
+    entitySize: 70,
+    entityPolarity: 'neutral', // neutral | blue | red
+    boundaryOpacity: 15, // 5 (Visible) -> 95 (Opaque)
+    boundaryAperture: 45, // 15..95 (only for filter)
+    vectorStrength: 5,
+    vectorPolarity: 'blue', // blue | neutral | red
+    vectorFlipped: false,
+    scaleValue: 55,
+    scaleRedline: 75,
+    timelineStep: 1, // 0: T-1, 1: T0, 2: T+1
+    timelineLag: 4, // 1..15 (only for loop)
+    cameraOrbit: false
+  };
+
+  function renderPrimitiveList() {
+    const renderItem = (p) => `
+      <button class="selector-btn ${p.id === primState.activeId ? 'active' : ''}" data-prim="${p.id}">
+        <div>
+          <div class="sel-name">${p.zh} <span style="font-weight:500;opacity:0.75;font-size:12px;">${p.en}</span></div>
+          <div class="sel-sub">${p.semantic.split('（')[0]}</div>
+        </div>
+        <span class="sel-pill">${p.kind === 'controller' ? '+1 控制器' : '原语'}</span>
+      </button>
+    `;
+    $('#primitive-list').innerHTML = primitives.filter(p => p.kind === 'primitive').map(renderItem).join('');
+    $('#controller-list').innerHTML = primitives.filter(p => p.kind === 'controller').map(renderItem).join('');
+  }
+
+  function handlePrimSelect(e) {
+    const btn = e.target.closest('.selector-btn');
+    if (!btn) return;
+    primState.activeId = btn.dataset.prim;
+    renderPrimitiveList();
+    renderPrimitiveWorkbench();
+  }
+
+  $('#primitive-list').addEventListener('click', handlePrimSelect);
+  $('#controller-list').addEventListener('click', handlePrimSelect);
+
+  function renderPrimitiveWorkbench() {
+    const p = primitives.find(x => x.id === primState.activeId);
+    const v = primState.variant[p.id];
+    const isCtrl = p.kind === 'controller';
+
+    $('#prim-title').textContent = `${p.zh}（${p.en}）`;
+    $('#prim-role-pill').textContent = p.role;
+    $('#prim-role-pill').className = isCtrl ? 'pill pill-blue' : 'pill';
+    $('#prim-semantic').textContent = p.semantic;
+    $('#prim-trigger-label').textContent = isCtrl
+      ? '观察尺度控制档位（Zoom Level · 固定三档）：'
+      : '确定性拓扑触发（Deterministic Topology · If-Then）：';
+    $('#prim-stage-tag').textContent = `${p.en.toUpperCase()} · ${p.variants.find(x => x.id === v).label}`;
+    $('#prim-cap-tag').textContent = p.channelShort;
+
+    const seg = $('#prim-variant-seg');
+    seg.innerHTML = p.variants.map(item => `
+      <button class="seg-btn ${item.id === v ? 'active' : ''}" data-var="${item.id}">${item.label}</button>
+    `).join('');
+
+    $('#prim-specs').innerHTML = isCtrl ? `
+      <div class="kv-row"><div class="kv-k">定位属性</div><div class="kv-v">${p.defaultTopology}</div></div>
+      <div class="kv-row"><div class="kv-k">控制参数</div><div class="kv-v"><strong>${p.channels}</strong></div></div>
+      <div class="kv-row"><div class="kv-k">操作约束</div><div class="kv-v">${p.constraint}</div></div>
+    ` : `
+      <div class="kv-row"><div class="kv-k">默认拓扑</div><div class="kv-v">${p.defaultTopology}</div></div>
+      <div class="kv-row"><div class="kv-k">确定性触发</div><div class="kv-v">${p.trigger}</div></div>
+      <div class="kv-row"><div class="kv-k">视觉通道</div><div class="kv-v"><strong>${p.channels}</strong></div></div>
+      <div class="kv-row"><div class="kv-k">操作约束</div><div class="kv-v">${p.constraint}</div></div>
+    `;
+
+    renderPrimitiveControls(p.id);
+    renderPrimitiveSVG(p.id);
+  }
+
+  $('#prim-variant-seg').addEventListener('click', (e) => {
+    const btn = e.target.closest('.seg-btn');
+    if (!btn) return;
+    primState.variant[primState.activeId] = btn.dataset.var;
+    renderPrimitiveWorkbench();
+  });
+
+  function renderPrimitiveControls(id) {
+    const box = $('#prim-controls');
+    if (id === 'entity') {
+      box.innerHTML = `
+        <div class="ctrl-group">
+          <label class="ctrl-label"><span>视觉通道 · 量值（Magnitude：体积/液位）</span><span class="ctrl-val" id="e-size-val">${primState.entitySize}%</span></label>
+          <input type="range" id="e-size-slider" min="35" max="115" value="${primState.entitySize}">
+        </div>
+        <div class="ctrl-group">
+          <span class="ctrl-label"><span>视觉通道 · 极性（Polarity）</span></span>
+          <div class="seg-group" id="e-pol-seg">
+            <button class="seg-btn ${primState.entityPolarity === 'neutral' ? 'active' : ''}" data-pol="neutral">灰 · Neutral</button>
+            <button class="seg-btn ${primState.entityPolarity === 'blue' ? 'active' : ''}" data-pol="blue">蓝 · Positive</button>
+            <button class="seg-btn ${primState.entityPolarity === 'red' ? 'active' : ''}" data-pol="red">红 · Negative</button>
+          </div>
+        </div>
+      `;
+      $('#e-size-slider').addEventListener('input', (e) => {
+        primState.entitySize = Number(e.target.value);
+        $('#e-size-val').textContent = primState.entitySize + '%';
+        renderPrimitiveSVG('entity');
+      });
+      $('#e-pol-seg').addEventListener('click', (e) => {
+        const b = e.target.closest('.seg-btn');
+        if (!b) return;
+        primState.entityPolarity = b.dataset.pol;
+        renderPrimitiveControls('entity');
+        renderPrimitiveSVG('entity');
+      });
+    } else if (id === 'boundary') {
+      const isFilter = primState.variant.boundary === 'filter';
+      box.innerHTML = `
+        <div class="ctrl-group">
+          <label class="ctrl-label"><span>视觉通道 · 可见度（Visibility：白盒 Visible ↔ 黑盒 Opaque）</span><span class="ctrl-val" id="b-op-val">${primState.boundaryOpacity >= 75 ? '黑盒 Opaque' : '白盒 Visible'} (${primState.boundaryOpacity}%)</span></label>
+          <input type="range" id="b-op-slider" min="5" max="96" value="${primState.boundaryOpacity}">
+        </div>
+        ${isFilter ? `
+          <div class="ctrl-group">
+            <label class="ctrl-label"><span>视觉通道 · 量值（Magnitude：滤网孔径 Aperture）</span><span class="ctrl-val" id="b-ap-val">${primState.boundaryAperture}%</span></label>
+            <input type="range" id="b-ap-slider" min="15" max="95" value="${primState.boundaryAperture}">
+          </div>
+        ` : ''}
+      `;
+      $('#b-op-slider').addEventListener('input', (e) => {
+        primState.boundaryOpacity = Number(e.target.value);
+        $('#b-op-val').textContent = (primState.boundaryOpacity >= 75 ? '黑盒 Opaque' : '白盒 Visible') + ` (${primState.boundaryOpacity}%)`;
+        renderPrimitiveSVG('boundary');
+      });
+      if (isFilter) {
+        $('#b-ap-slider').addEventListener('input', (e) => {
+          primState.boundaryAperture = Number(e.target.value);
+          $('#b-ap-val').textContent = primState.boundaryAperture + '%';
+          renderPrimitiveSVG('boundary');
+        });
+      }
+    } else if (id === 'vector') {
+      box.innerHTML = `
+        <div class="ctrl-group">
+          <label class="ctrl-label"><span>视觉通道 · 量值（Magnitude：箭头粗细 Thickness）</span><span class="ctrl-val" id="v-str-val">${primState.vectorStrength} px</span></label>
+          <input type="range" id="v-str-slider" min="2" max="12" value="${primState.vectorStrength}">
+        </div>
+        <div class="ctrl-group">
+          <span class="ctrl-label"><span>视觉通道 · 极性（Polarity · 非变体）</span></span>
+          <div class="seg-group" id="v-pol-seg">
+            <button class="seg-btn ${primState.vectorPolarity === 'blue' ? 'active' : ''}" data-vpol="blue">蓝 · 驱动 Positive</button>
+            <button class="seg-btn ${primState.vectorPolarity === 'neutral' ? 'active' : ''}" data-vpol="neutral">灰 · 指向 Neutral</button>
+            <button class="seg-btn ${primState.vectorPolarity === 'red' ? 'active' : ''}" data-vpol="red">红 · 阻尼 Negative</button>
+          </div>
+        </div>
+        <div>
+          <button class="btn btn-sm" id="v-flip-btn">反转 180°（${primState.vectorFlipped ? 'B → A' : 'A → B'}）</button>
+        </div>
+      `;
+      $('#v-str-slider').addEventListener('input', (e) => {
+        primState.vectorStrength = Number(e.target.value);
+        $('#v-str-val').textContent = primState.vectorStrength + ' px';
+        renderPrimitiveSVG('vector');
+      });
+      $('#v-pol-seg').addEventListener('click', (e) => {
+        const b = e.target.closest('.seg-btn');
+        if (!b) return;
+        primState.vectorPolarity = b.dataset.vpol;
+        renderPrimitiveControls('vector');
+        renderPrimitiveSVG('vector');
+      });
+      $('#v-flip-btn').addEventListener('click', () => {
+        primState.vectorFlipped = !primState.vectorFlipped;
+        renderPrimitiveControls('vector');
+        renderPrimitiveSVG('vector');
+      });
+    } else if (id === 'scale') {
+      const labelA = primState.variant.scale === 'rail'
+        ? '视觉通道 · 量值（Magnitude：当前读数）'
+        : '视觉通道 · 量值（Magnitude：右侧代价权重）';
+      box.innerHTML = `
+        <div class="ctrl-group">
+          <label class="ctrl-label"><span>${labelA}</span><span class="ctrl-val" id="s-val-lbl">${primState.scaleValue}%</span></label>
+          <input type="range" id="s-val-slider" min="10" max="95" value="${primState.scaleValue}">
+        </div>
+        <div class="ctrl-group">
+          <label class="ctrl-label"><span>视觉通道 · 极性（Polarity：临界红线阈值）</span><span class="ctrl-val" id="s-red-lbl">${primState.scaleRedline}%</span></label>
+          <input type="range" id="s-red-slider" min="35" max="85" value="${primState.scaleRedline}">
+        </div>
+      `;
+      $('#s-val-slider').addEventListener('input', (e) => {
+        primState.scaleValue = Number(e.target.value);
+        $('#s-val-lbl').textContent = primState.scaleValue + '%';
+        renderPrimitiveSVG('scale');
+      });
+      $('#s-red-slider').addEventListener('input', (e) => {
+        primState.scaleRedline = Number(e.target.value);
+        $('#s-red-lbl').textContent = primState.scaleRedline + '%';
+        renderPrimitiveSVG('scale');
+      });
+    } else if (id === 'timeline') {
+      const isLoop = primState.variant.timeline === 'loop';
+      box.innerHTML = isLoop ? `
+        <div class="ctrl-group">
+          <label class="ctrl-label"><span>视觉通道 · 量值（Magnitude：反馈延迟跨度 Lag）</span><span class="ctrl-val" id="t-lag-val">${primState.timelineLag} 拍</span></label>
+          <input type="range" id="t-lag-slider" min="1" max="15" value="${primState.timelineLag}">
+        </div>
+      ` : `
+        <div class="ctrl-group">
+          <span class="ctrl-label"><span>视觉通道 · 量值（Magnitude：离散状态步进 Step Index）</span></span>
+          <div class="seg-group" id="t-step-seg">
+            <button class="seg-btn ${primState.timelineStep === 0 ? 'active' : ''}" data-ts="0">T-1 初始态</button>
+            <button class="seg-btn ${primState.timelineStep === 1 ? 'active' : ''}" data-ts="1">T0 触发态</button>
+            <button class="seg-btn ${primState.timelineStep === 2 ? 'active' : ''}" data-ts="2">T+1 结果态</button>
+          </div>
+        </div>
+      `;
+      if (isLoop) {
+        $('#t-lag-slider').addEventListener('input', (e) => {
+          primState.timelineLag = Number(e.target.value);
+          $('#t-lag-val').textContent = primState.timelineLag + ' 拍';
+          renderPrimitiveSVG('timeline');
+        });
+      } else {
+        $('#t-step-seg').addEventListener('click', (e) => {
+          const b = e.target.closest('.seg-btn');
+          if (!b) return;
+          primState.timelineStep = Number(b.dataset.ts);
+          renderPrimitiveControls('timeline');
+          renderPrimitiveSVG('timeline');
+        });
+      }
+    } else if (id === 'camera') {
+      box.innerHTML = `
+        <div class="ctrl-group">
+          <span class="ctrl-label"><span>控制参数 · 观察方位（Viewpoint：Front / Rear）</span></span>
+          <div>
+            <button class="btn btn-sm" id="c-orbit-btn">${primState.cameraOrbit ? '当前：背面客方立场 Rear（点击切回 Front）' : '当前：正面主方立场 Front（点击移位至 Rear）'}</button>
+          </div>
+        </div>
+      `;
+      $('#c-orbit-btn').addEventListener('click', () => {
+        primState.cameraOrbit = !primState.cameraOrbit;
+        renderPrimitiveControls('camera');
+        renderPrimitiveSVG('camera');
+      });
+    }
+  }
+
+  function renderPrimitiveSVG(id) {
+    const svg = $('#prim-svg');
+    const v = primState.variant[id];
+    const pal = {
+      neutral: { fill: '#e7ebf0', stroke: '#64748b', text: '#111622', label: '中性 Neutral（灰）' },
+      blue: { fill: '#dbeafe', stroke: '#2563eb', text: '#1d4ed8', label: '正向激活 Positive（蓝）' },
+      red: { fill: '#fee2e2', stroke: '#dc2626', text: '#b91c1c', label: '负向阻尼/临界 Negative（红）' }
+    }[primState.entityPolarity];
+
+    if (id === 'entity') {
+      const s = primState.entitySize;
+      if (v === 'block') {
+        const w = Math.round(90 * (s / 70));
+        const h = Math.round(74 * (s / 70));
+        const x = 320 - w / 2;
+        const y = 135 - h / 2;
+        svg.innerHTML = `
+          <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="${pal.fill}" stroke="${pal.stroke}" stroke-width="2.4"/>
+          <text x="320" y="${y + h / 2 + 5}" text-anchor="middle" font-size="14" font-weight="700" fill="${pal.text}">方块 Block</text>
+          <text x="320" y="242" text-anchor="middle" font-size="12" fill="#465064">量值 Magnitude：${s}% ｜ 极性 Polarity：${pal.label}</text>
+        `;
+      } else if (v === 'fluid') {
+        const colH = 148;
+        const fillH = Math.round(colH * Math.min(1, s / 115));
+        const topY = 60 + (colH - fillH);
+        svg.innerHTML = `
+          <rect x="275" y="60" width="90" height="${colH}" rx="10" fill="#ffffff" stroke="#64748b" stroke-width="2"/>
+          <rect x="277" y="${topY}" width="86" height="${fillH - 2}" rx="8" fill="${pal.fill}"/>
+          <line x1="277" y1="${topY}" x2="363" y2="${topY}" stroke="${pal.stroke}" stroke-width="2.8"/>
+          <text x="320" y="236" text-anchor="middle" font-size="12" fill="#465064">液槽 Fluid Column（连续可分流资源）· 液位量值 ${Math.round((s / 115) * 100)}% ｜ ${pal.label}</text>
+        `;
+      } else {
+        const w = Math.round(112 * (s / 70));
+        const h = Math.round(74 * (s / 70));
+        svg.innerHTML = `
+          <rect x="${320 - w / 2}" y="${135 - h / 2}" width="${w}" height="${h}" rx="8" fill="rgba(255,255,255,0.65)" stroke="${pal.stroke}" stroke-width="2.4" stroke-dasharray="8 6"/>
+          <text x="320" y="139" text-anchor="middle" font-size="13" font-weight="700" fill="${pal.text}">[ 空槽 Placeholder Slot ]</text>
+          <text x="320" y="242" text-anchor="middle" font-size="12" fill="#465064">尚未填入内容的接口、变量或位置占位符</text>
+        `;
+      }
+    } else if (id === 'boundary') {
+      const op = (primState.boundaryOpacity / 100).toFixed(2);
+      const isBlackbox = primState.boundaryOpacity >= 75;
+      if (v === 'container') {
+        svg.innerHTML = `
+          <rect x="195" y="54" width="250" height="156" rx="14" fill="#ffffff" stroke="#111622" stroke-width="2.5"/>
+          <rect x="232" y="102" width="66" height="54" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+          <text x="265" y="133" text-anchor="middle" font-size="12" font-weight="700" fill="#2563eb">内部 A</text>
+          <rect x="342" y="102" width="66" height="54" rx="6" fill="#e7ebf0" stroke="#64748b" stroke-width="1.8"/>
+          <text x="375" y="133" text-anchor="middle" font-size="12" font-weight="700" fill="#111622">内部 B</text>
+          <rect x="195" y="54" width="250" height="156" rx="14" fill="#1e293b" fill-opacity="${op}" pointer-events="none"/>
+          <text x="320" y="80" text-anchor="middle" font-size="12" font-weight="700" fill="${isBlackbox ? '#ffffff' : '#111622'}">${isBlackbox ? '黑盒封装 Opaque（内部不可见）' : '白盒可见 Visible（封闭容器 Closed Container）'}</text>
+          <rect x="64" y="104" width="70" height="48" rx="6" fill="#e7ebf0" stroke="#64748b" stroke-width="1.6"/>
+          <text x="99" y="132" text-anchor="middle" font-size="11.5" fill="#465064">外部补集</text>
+        `;
+      } else {
+        const gap = Math.round(6 + (primState.boundaryAperture / 100) * 28);
+        svg.innerHTML = `
+          <rect x="92" y="96" width="44" height="32" rx="5" fill="#e7ebf0" stroke="#64748b" stroke-width="1.6"/>
+          <rect x="150" y="146" width="44" height="32" rx="5" fill="#dbeafe" stroke="#2563eb" stroke-width="1.8"/>
+          <rect x="116" y="164" width="44" height="32" rx="5" fill="#e7ebf0" stroke="#64748b" stroke-width="1.6"/>
+          <line x1="320" y1="48" x2="320" y2="216" stroke="#111622" stroke-width="5" stroke-dasharray="12 ${gap}"/>
+          <rect x="310" y="48" width="20" height="168" fill="#1e293b" fill-opacity="${(primState.boundaryOpacity / 160).toFixed(2)}"/>
+          <rect x="424" y="104" width="48" height="34" rx="5" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+          <rect x="492" y="144" width="48" height="34" rx="5" fill="${primState.boundaryAperture > 70 ? '#e7ebf0' : '#dbeafe'}" stroke="${primState.boundaryAperture > 70 ? '#64748b' : '#2563eb'}" stroke-width="2"/>
+          <text x="320" y="242" text-anchor="middle" font-size="12" fill="#465064">滤网 Perforated Filter · 孔径量值 ${primState.boundaryAperture}% ｜ 可见度遮蔽 ${primState.boundaryOpacity}%</text>
+        `;
+      }
+    } else if (id === 'vector') {
+      const vpal = {
+        blue: { color: '#2563eb', soft: '#eff6ff', dash: '', label: '正向驱动 Positive（蓝）' },
+        neutral: { color: '#64748b', soft: '#f1f5f9', dash: '', label: '中性指向 Neutral（灰）' },
+        red: { color: '#dc2626', soft: '#fef2f2', dash: '10 6', label: '反向阻尼 Negative（红）' }
+      }[primState.vectorPolarity];
+      const sw = primState.vectorStrength;
+      const flipped = primState.vectorFlipped;
+      svg.innerHTML = `
+        <defs>
+          <marker id="pv-arrow" viewBox="0 0 10 10" refX="7.5" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M0,1 L9,5 L0,9 z" fill="${vpal.color}"/>
+          </marker>
+        </defs>
+        <rect x="108" y="96" width="96" height="66" rx="8" fill="#e7ebf0" stroke="#64748b" stroke-width="2"/>
+        <text x="156" y="134" text-anchor="middle" font-size="14" font-weight="700" fill="#111622">实体 A</text>
+        <rect x="436" y="96" width="96" height="66" rx="8" fill="${vpal.soft}" stroke="${vpal.color}" stroke-width="2"/>
+        <text x="484" y="134" text-anchor="middle" font-size="14" font-weight="700" fill="${vpal.color}">实体 B</text>
+        <line x1="${flipped ? 426 : 214}" y1="129" x2="${flipped ? 216 : 424}" y2="129" stroke="${vpal.color}" stroke-width="${sw}" ${vpal.dash ? `stroke-dasharray="${vpal.dash}"` : ''} marker-end="url(#pv-arrow)"/>
+        <text x="320" y="92" text-anchor="middle" font-size="13" font-weight="700" fill="${vpal.color}">唯一拓扑：有向箭头 Directed Arrow · ${vpal.label}</text>
+        <text x="320" y="232" text-anchor="middle" font-size="12" fill="#465064">量值 Magnitude：${sw}px ｜ 方向：${flipped ? 'B → A（反转 180°）' : 'A → B'}</text>
+      `;
+    } else if (id === 'scale') {
+      const val = primState.scaleValue;
+      const red = primState.scaleRedline;
+      const over = val >= red;
+      if (v === 'rail') {
+        const x0 = 100, x1 = 540, w = x1 - x0;
+        const vx = x0 + (val / 100) * w;
+        const rx = x0 + (red / 100) * w;
+        svg.innerHTML = `
+          <line x1="${x0}" y1="138" x2="${x1}" y2="138" stroke="#cbd5e1" stroke-width="10" stroke-linecap="round"/>
+          <line x1="${x0}" y1="138" x2="${vx}" y2="138" stroke="${over ? '#dc2626' : '#2563eb'}" stroke-width="10" stroke-linecap="round"/>
+          <line x1="${rx}" y1="88" x2="${rx}" y2="184" stroke="#dc2626" stroke-width="3"/>
+          <text x="${rx}" y="78" text-anchor="middle" font-size="12" font-weight="700" fill="#dc2626">临界红线 Critical (${red}%)</text>
+          <circle cx="${vx}" cy="138" r="11" fill="#111622" stroke="#ffffff" stroke-width="3"/>
+          <text x="${vx}" y="176" text-anchor="middle" font-size="12" font-weight="700" fill="${over ? '#dc2626' : '#111622'}">量值 ${val}%</text>
+          <rect x="195" y="204" width="250" height="32" rx="16" fill="${over ? '#fef2f2' : '#ecfdf5'}" stroke="${over ? '#fca5a5' : '#a7f3d0'}"/>
+          <text x="320" y="225" text-anchor="middle" font-size="12.5" font-weight="700" fill="${over ? '#dc2626' : '#059669'}">${over ? '已突破临界阈值：触发质变 / 失效' : '处于稳态安全区间'}</text>
+        `;
+      } else {
+        const tilt = ((val - 50) / 45) * 18;
+        svg.innerHTML = `
+          <polygon points="320,164 294,212 346,212" fill="#e7ebf0" stroke="#64748b" stroke-width="2"/>
+          <g transform="rotate(${tilt}, 320, 162)">
+            <line x1="145" y1="162" x2="495" y2="162" stroke="#111622" stroke-width="5" stroke-linecap="round"/>
+            <rect x="155" y="106" width="76" height="48" rx="6" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+            <text x="193" y="135" text-anchor="middle" font-size="12" font-weight="700" fill="#2563eb">收益 50</text>
+            <rect x="409" y="106" width="76" height="48" rx="6" fill="${over ? '#fee2e2' : '#e7ebf0'}" stroke="${over ? '#dc2626' : '#64748b'}" stroke-width="2"/>
+            <text x="447" y="135" text-anchor="middle" font-size="12" font-weight="700" fill="${over ? '#dc2626' : '#111622'}">代价 ${val}</text>
+          </g>
+          <text x="320" y="242" text-anchor="middle" font-size="12" fill="#465064">双向天平 Balance Lever：${val > 50 ? '代价高于收益，天平向右倾斜' : val < 50 ? '收益高于代价，天平向左倾斜' : '双向权衡处于均衡点'}</text>
+        `;
+      }
+    } else if (id === 'timeline') {
+      const ts = primState.timelineStep;
+      if (v === 'linear') {
+        const frames = [
+          { t: 'T-1 初始', sub: '基线平衡', fill: '#e7ebf0', stroke: '#64748b', h: 40 },
+          { t: 'T0 触发', sub: '向量介入', fill: '#dbeafe', stroke: '#2563eb', h: 58 },
+          { t: 'T+1 结果', sub: '状态跃迁', fill: '#fee2e2', stroke: '#dc2626', h: 76 }
+        ];
+        svg.innerHTML = `
+          ${frames.map((f, i) => {
+            const x = 68 + i * 184;
+            const act = i === ts;
+            return `
+              <rect x="${x}" y="48" width="136" height="150" rx="10" fill="${act ? '#ffffff' : '#f8fafc'}" stroke="${act ? '#111622' : '#cbd5e1'}" stroke-width="${act ? 2.6 : 1.5}"/>
+              <text x="${x + 68}" y="72" text-anchor="middle" font-size="12" font-weight="700" fill="${act ? '#111622' : '#64748b'}">${f.t}</text>
+              <rect x="${x + 42}" y="${162 - f.h}" width="52" height="${f.h}" rx="5" fill="${f.fill}" stroke="${f.stroke}" stroke-width="2"/>
+              <text x="${x + 68}" y="186" text-anchor="middle" font-size="11" fill="#465064">${f.sub}</text>
+              ${i < 2 ? `<path d="M${x + 144} 122 L${x + 174} 122" stroke="#2563eb" stroke-width="2.5" stroke-linecap="round"/><polygon points="${x + 176},122 ${x + 168},117 ${x + 168},127" fill="#2563eb"/>` : ''}
+            `;
+          }).join('')}
+          <text x="320" y="236" text-anchor="middle" font-size="12" fill="#465064">线性关键帧轨 Linear Keyframe Track · 操作约束：严禁构想连续影像</text>
+        `;
+      } else {
+        const lag = primState.timelineLag;
+        const lagNodes = Math.min(6, Math.max(1, Math.round(lag / 2.5)));
+        let dots = '';
+        for (let i = 0; i < lagNodes; i++) {
+          const cx = 400 - (i + 1) * (160 / (lagNodes + 1));
+          dots += `<circle cx="${cx.toFixed(1)}" cy="200" r="5" fill="${lag >= 9 ? '#dc2626' : '#64748b'}"/>`;
+        }
+        svg.innerHTML = `
+          <defs>
+            <marker id="tl-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#2563eb"/></marker>
+            <marker id="tl-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#dc2626"/></marker>
+          </defs>
+          <path d="M210 92 C280 42, 360 42, 430 92" fill="none" stroke="#2563eb" stroke-width="3" marker-end="url(#tl-b)"/>
+          <path d="M430 166 C360 216, 280 216, 210 166" fill="none" stroke="#dc2626" stroke-width="3" stroke-dasharray="7 5" marker-end="url(#tl-r)"/>
+          ${dots}
+          <rect x="130" y="98" width="102" height="62" rx="8" fill="#e7ebf0" stroke="#64748b" stroke-width="2.2"/>
+          <text x="181" y="134" text-anchor="middle" font-size="13" font-weight="700" fill="#111622">输入 A</text>
+          <rect x="408" y="98" width="102" height="62" rx="8" fill="${lag >= 9 ? '#fee2e2' : '#eff6ff'}" stroke="${lag >= 9 ? '#dc2626' : '#2563eb'}" stroke-width="2.2"/>
+          <text x="459" y="134" text-anchor="middle" font-size="13" font-weight="700" fill="#111622">输出 B</text>
+          <text x="320" y="48" text-anchor="middle" font-size="11.5" font-weight="700" fill="#2563eb">正向驱动路径</text>
+          <text x="320" y="236" text-anchor="middle" font-size="11.5" font-weight="700" fill="${lag >= 9 ? '#dc2626' : '#465064'}">闭环反馈轨 Closed Feedback Loop · 延迟跨度 Lag = ${lag} 拍${lag >= 9 ? '（高延迟震荡风险）' : ''}</text>
+        `;
+      }
+    } else if (id === 'camera') {
+      const orbit = primState.cameraOrbit;
+      const leftLabel = orbit ? '实体 B（客方）' : '实体 A（主方）';
+      const rightLabel = orbit ? '实体 A（主方）' : '实体 B（客方）';
+      const zoomInfo = {
+        macro: { scale: 0.72, title: '宏观全局 Macro：查看上位网络关系' },
+        core: { scale: 1.0, title: '核心交互 Core：聚焦主体间核心机制' },
+        slice: { scale: 1.22, title: '局部剖面 Slice：穿透边界查看内部构造' }
+      }[v];
+      svg.innerHTML = `
+        <g transform="translate(320,126) scale(${zoomInfo.scale}) translate(-320,-126)">
+          <rect x="130" y="66" width="380" height="120" rx="12" fill="rgba(255,255,255,0.75)" stroke="#111622" stroke-width="1.8" stroke-dasharray="6 4"/>
+          <rect x="166" y="96" width="110" height="60" rx="7" fill="${orbit ? '#eff6ff' : '#e7ebf0'}" stroke="${orbit ? '#2563eb' : '#64748b'}" stroke-width="2"/>
+          <text x="221" y="131" text-anchor="middle" font-size="12" font-weight="700" fill="#111622">${leftLabel}</text>
+          <rect x="364" y="96" width="110" height="60" rx="7" fill="${orbit ? '#e7ebf0' : '#eff6ff'}" stroke="${orbit ? '#64748b' : '#2563eb'}" stroke-width="2"/>
+          <text x="419" y="131" text-anchor="middle" font-size="12" font-weight="700" fill="#111622">${rightLabel}</text>
+          <line x1="${orbit ? 356 : 284}" y1="126" x2="${orbit ? 284 : 356}" y2="126" stroke="#2563eb" stroke-width="3"/>
+          ${v === 'slice' ? `<rect x="380" y="134" width="78" height="12" rx="3" fill="#dc2626" fill-opacity="0.25" stroke="#dc2626"/>` : ''}
+        </g>
+        <text x="320" y="246" text-anchor="middle" font-size="12" font-weight="600" fill="#465064">${zoomInfo.title} · 方位 Viewpoint：${orbit ? 'Rear（背面客方）' : 'Front（正面主方）'}</text>
+      `;
+    }
+  }
+
+  // ==================== TAB 3: 10 COGNITIVE OPERATORS ====================
+  const operators = [
+    {
+      id: 'replace', group: '改状态', zh: '替换', en: 'Replace', prims: '实体 + 边界',
+      def: '保持外部边界或虚线空槽不动，抽出内部实体 A，填入外部实体 B（保位换核）。',
+      contrast: '与「变换」严格区分：替换是把整个主体换掉，外部槽位不变；变换是主体没换，自身属性沿时间渐变。',
+      example: '保持「项目周会」议程与边界不变，把汇报人或当前议题模块 A 抽出，换入新模块 B。'
+    },
+    {
+      id: 'transform', group: '改状态', zh: '变换', en: 'Transform', prims: '实体 + 时间轨',
+      def: '同一实体沿时间轨原地渐变属性（如颜色、形态或量级改变），主体未更换。',
+      contrast: '与「替换」正交：画布上始终是同一个方块，通过时间轨 [T-1 → T+1] 改变体积或颜色极性。',
+      example: '同一场周会从 T-1 的「同步状态（灰）」演变为 T+1 的「决策拍板（蓝）」，主体仍是这场会。'
+    },
+    {
+      id: 'compare', group: '看关系', zh: '对比', en: 'Compare', prims: '实体 + 标尺',
+      def: '将两个实体对齐至同一条标尺基准线并排，高亮二者之间的差值区间。',
+      contrast: '拒绝模糊感觉“哪个更好”，必须把两个实体拉到同一条标尺上，直接观察差值 Δ。',
+      example: '将「本周周会产出」与「上周周会产出」对齐到「决策转化率」标尺上，高亮差值区间。'
+    },
+    {
+      id: 'invert', group: '看关系', zh: '反转', en: 'Invert', prims: '向量（Vector）',
+      def: '仅将画布内的向量方向调转 180°（因果或作用力倒置 Causal Inversion），彻底与镜头移位分离。',
+      contrast: '严格守住主客隔离：反转（Invert）只改画布内的因果箭头 180°；换位看背面属于观察者控制器（Camera · Viewpoint）的职责，绝不混用。',
+      example: '把“管理者向团队要进度”的箭头反转 180°，变为“团队向管理者暴露阻塞并索要资源”。'
+    },
+    {
+      id: 'decompose', group: '变粒度', zh: '分解', en: 'Decompose', prims: '镜头 + 边界 + 实体',
+      def: '镜头切入实体触发尺度转换，以爆炸视图沿接缝拉开内部子实体及向量连接。',
+      contrast: '利用尺度不变性，由单实体展开为透明边界 + 内部子结构（同屏子实体仍遵循 ≤ 3）。',
+      example: '切入「项目周会」，爆炸拆解为「进度同步」「风险对齐」「下周行动项」3 个子方块。'
+    },
+    {
+      id: 'compose', group: '变粒度', zh: '组合', en: 'Compose', prims: '实体 + 边界',
+      def: '多个独立实体沿接口咬合，外围生成一层新的统一边界并涌现整体属性。',
+      contrast: '不是简单堆叠，而是咬合后生成新边界，从宏观视角折叠为一个新的高阶实体。',
+      example: '将周会、看板与复盘文档咬合，套上「研发节奏系统」新边界，涌现可预测交付能力。'
+    },
+    {
+      id: 'abstract', group: '变维度', zh: '抽象', en: 'Abstract', prims: '镜头 + 实体',
+      def: '镜头拉远并褪去属性：剥离多个实体的表层差异，仅保留共享的极简透明线框。',
+      contrast: '抽象不是“变模糊”，而是剥离颜色与具体内容后留下可复用的通用骨架结构。',
+      example: '剥离周会、晨会、评审会的差异，抽象出共同线框：「信息输入 → 共识边界 → 行动输出」。'
+    },
+    {
+      id: 'concretize', group: '变维度', zh: '具象', en: 'Concretize', prims: '镜头 + 实体',
+      def: '镜头拉近并注入细节：向透明线框中填充具体约束、属性与现实场景。',
+      contrast: '与「抽象」互为对偶：把空线框填入真实时间、人数、红线约束，使其可落地检验。',
+      example: '向通用会议线框填入约束：30 分钟硬边界、最多 3 个议题、红线为超时即强制截断。'
+    },
+    {
+      id: 'negate', group: '控制流', zh: '否定', en: 'Negate', prims: '边界 + 实体',
+      def: '挖空或反选补集：实体坍缩为空洞，或高亮边界之外的全部补集空间（兼容逻辑学「非 A」）。',
+      contrast: '彻底清除打“×”的平面符号二次解码开销，直接用「空洞」或「界外补集」调用空间直觉。',
+      example: '在周会边界外高亮补集空间：明确列出「周会绝不讨论的内容」（如私下细节扯皮）。'
+    },
+    {
+      id: 'recurse', group: '控制流', zh: '递归', en: 'Recurse', prims: '边界 + 时间轨 + 镜头',
+      def: '沿时间节拍逐层进入同构子边界，直至触及一块不可穿透的终止平面（Base Case）停止。',
+      contrast: '必须明确画出一块「不可穿透的终止平面（Base Case）」，否则无限嵌套会导致认知死循环。',
+      example: '把“阻塞项”逐层下钻追问根因，直到触及「单人 1 天可独立验证的原子任务」终止平面。'
+    }
+  ];
+
+  let activeOpId = 'replace';
+  let opExecuted = false;
+  let opMode = 'single'; // 'single' | 'compare'
+  let activePair = 'replace_transform';
+
+  const opPairs = {
+    replace_transform: { left: 'replace', right: 'transform', rule: '正交判据：保位换核（换实体） vs 同体渐变（沿时间轨改属性）' },
+    invert_negate: { left: 'invert', right: 'negate', rule: '正交判据：向量调转 180°（因果倒置） vs 坍缩空洞 / 高亮补集（非 A）' },
+    decompose_abstract: { left: 'decompose', right: 'abstract', rule: '正交判据：镜头切入爆炸拆件（变粒度） vs 镜头拉远褪色抽线框（变维度）' }
+  };
+
+  function getOpDrawing(id, a, suffix = '') {
+    const drawings = {
+      replace: `
+        <rect x="235" y="78" width="170" height="124" rx="12" fill="rgba(255,255,255,0.7)" stroke="#111622" stroke-width="2.2" stroke-dasharray="7 5"/>
+        <text x="320" y="66" text-anchor="middle" font-size="11.5" font-weight="700" fill="#465064">固定外部边界 / 虚线空槽（保位不动）</text>
+        <g style="transition:transform 0.45s ease; transform:translate(${a ? -155 : 0}px, 0px)">
+          <rect x="266" y="106" width="108" height="68" rx="8" fill="#e7ebf0" stroke="#64748b" stroke-width="2"/>
+          <text x="320" y="145" text-anchor="middle" font-size="14" font-weight="700" fill="#111622">实体 A</text>
+        </g>
+        <g style="transition:transform 0.45s ease; transform:translate(${a ? -160 : 0}px, 0px)">
+          <rect x="426" y="106" width="108" height="68" rx="8" fill="#dbeafe" stroke="#2563eb" stroke-width="2.2"/>
+          <text x="480" y="145" text-anchor="middle" font-size="14" font-weight="700" fill="#1d4ed8">实体 B</text>
+        </g>
+        <text x="320" y="246" text-anchor="middle" font-size="12" fill="#465064">${a ? '已抽出实体 A，填入实体 B（保位换核完成）' : '点击「执行空间动作」：抽出 A，填入 B'}</text>
+      `,
+      transform: `
+        <line x1="115" y1="224" x2="525" y2="224" stroke="#cbd5e1" stroke-width="4" stroke-linecap="round"/>
+        <circle cx="150" cy="224" r="6" fill="${a ? '#94a3b8' : '#111622'}"/>
+        <circle cx="320" cy="224" r="6" fill="#94a3b8"/>
+        <circle cx="490" cy="224" r="6" fill="${a ? '#2563eb' : '#94a3b8'}"/>
+        <text x="150" y="248" text-anchor="middle" font-size="11.5" font-family="monospace" fill="#465064">T-1 初始</text>
+        <text x="320" y="248" text-anchor="middle" font-size="11.5" font-family="monospace" fill="#465064">T0 触发</text>
+        <text x="490" y="248" text-anchor="middle" font-size="11.5" font-family="monospace" fill="#2563eb">T+1 渐变结果</text>
+        <rect x="${a ? 245 : 275}" y="${a ? 74 : 100}" width="${a ? 150 : 90}" height="${a ? 104 : 74}" rx="${a ? 22 : 8}" fill="${a ? '#dbeafe' : '#e7ebf0'}" stroke="${a ? '#2563eb' : '#64748b'}" stroke-width="2.4" style="transition:all 0.45s ease"/>
+        <text x="320" y="132" text-anchor="middle" font-size="14" font-weight="700" fill="${a ? '#1d4ed8' : '#111622'}">同一实体 A</text>
+        <text x="320" y="152" text-anchor="middle" font-size="11.5" fill="#465064">${a ? '属性已沿时间轨跃迁（量级↑ / 激活蓝）' : '主体未更换，等待沿时间轨变换'}</text>
+      `,
+      compare: `
+        <line x1="100" y1="212" x2="540" y2="212" stroke="#111622" stroke-width="2.5"/>
+        <text x="100" y="232" font-size="11" fill="#64748b">同一标尺基准线 (0)</text>
+        <rect x="210" y="132" width="78" height="80" rx="6" fill="#e7ebf0" stroke="#64748b" stroke-width="2"/>
+        <text x="249" y="176" text-anchor="middle" font-size="13" font-weight="700" fill="#111622">实体 A</text>
+        <rect x="352" y="${a ? 76 : 132}" width="78" height="${a ? 136 : 80}" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="2" style="transition:all 0.4s ease"/>
+        <text x="391" y="176" text-anchor="middle" font-size="13" font-weight="700" fill="#1d4ed8">实体 B</text>
+        ${a ? `
+          <rect x="292" y="76" width="56" height="56" fill="rgba(220,38,38,0.12)" stroke="#dc2626" stroke-dasharray="4 3"/>
+          <line x1="210" y1="132" x2="430" y2="132" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="4 3"/>
+          <text x="320" y="109" text-anchor="middle" font-size="12" font-weight="700" fill="#dc2626">差值 Δ</text>
+        ` : ''}
+        <text x="320" y="256" text-anchor="middle" font-size="12" fill="#465064">${a ? '已对齐基准线并高亮两者差值区间 Δ' : '点击执行：在同标尺上拉齐并高亮差值区间'}</text>
+      `,
+      invert: `
+        <defs>
+          <marker id="op-inv-${suffix}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M0,1 L9,5 L0,9 z" fill="${a ? '#dc2626' : '#2563eb'}"/>
+          </marker>
+        </defs>
+        <rect x="115" y="104" width="110" height="72" rx="8" fill="#e7ebf0" stroke="#64748b" stroke-width="2"/>
+        <text x="170" y="145" text-anchor="middle" font-size="14" font-weight="700" fill="#111622">主体 A</text>
+        <rect x="415" y="104" width="110" height="72" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+        <text x="470" y="145" text-anchor="middle" font-size="14" font-weight="700" fill="#1d4ed8">客体 B</text>
+        <line x1="${a ? 404 : 236}" y1="140" x2="${a ? 236 : 404}" y2="140" stroke="${a ? '#dc2626' : '#2563eb'}" stroke-width="5" marker-end="url(#op-inv-${suffix})"/>
+        <text x="320" y="114" text-anchor="middle" font-size="13" font-weight="700" fill="${a ? '#dc2626' : '#2563eb'}">${a ? '向量调转 180°（因果倒置）' : '原因果方向：A 驱动 B'}</text>
+        <text x="320" y="236" text-anchor="middle" font-size="12" fill="#465064">注意：两个实体位置不动，仅向量箭头反转 180°</text>
+      `,
+      decompose: `
+        <rect x="${a ? 80 : 235}" y="${a ? 54 : 88}" width="${a ? 480 : 170}" height="${a ? 164 : 104}" rx="12" fill="${a ? 'rgba(255,255,255,0.65)' : '#e7ebf0'}" stroke="#111622" stroke-width="2.2" stroke-dasharray="${a ? '6 4' : 'none'}" style="transition:all 0.4s ease"/>
+        ${a ? `
+          <rect x="116" y="102" width="108" height="68" rx="7" fill="#e7ebf0" stroke="#64748b" stroke-width="2"/>
+          <text x="170" y="141" text-anchor="middle" font-size="13" font-weight="700" fill="#111622">子实体 1</text>
+          <line x1="230" y1="136" x2="262" y2="136" stroke="#2563eb" stroke-width="3"/>
+          <rect x="266" y="102" width="108" height="68" rx="7" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+          <text x="320" y="141" text-anchor="middle" font-size="13" font-weight="700" fill="#2563eb">子实体 2</text>
+          <line x1="380" y1="136" x2="412" y2="136" stroke="#2563eb" stroke-width="3"/>
+          <rect x="416" y="102" width="108" height="68" rx="7" fill="#e7ebf0" stroke="#64748b" stroke-width="2"/>
+          <text x="470" y="141" text-anchor="middle" font-size="13" font-weight="700" fill="#111622">子实体 3</text>
+        ` : `<text x="320" y="145" text-anchor="middle" font-size="15" font-weight="700" fill="#111622">整体系统实体</text>`}
+        <text x="320" y="252" text-anchor="middle" font-size="12" fill="#465064">${a ? '爆炸视图：沿接缝拉开内部子实体与向量连接（≤ 3）' : '点击执行：镜头切入并爆炸分解内部结构'}</text>
+      `,
+      compose: `
+        ${a ? `<rect x="150" y="64" width="340" height="148" rx="14" fill="rgba(37,99,235,0.08)" stroke="#2563eb" stroke-width="2.6"/>
+        <text x="320" y="88" text-anchor="middle" font-size="12" font-weight="700" fill="#2563eb">新生成的统一边界 · 涌现整体属性</text>` : ''}
+        <rect x="${a ? 186 : 92}" y="108" width="90" height="64" rx="7" fill="#e7ebf0" stroke="#64748b" stroke-width="2" style="transition:all 0.4s ease"/>
+        <text x="${a ? 231 : 137}" y="145" text-anchor="middle" font-size="13" font-weight="700" fill="#111622">部件 1</text>
+        <rect x="275" y="108" width="90" height="64" rx="7" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+        <text x="320" y="145" text-anchor="middle" font-size="13" font-weight="700" fill="#2563eb">部件 2</text>
+        <rect x="${a ? 364 : 458}" y="108" width="90" height="64" rx="7" fill="#e7ebf0" stroke="#64748b" stroke-width="2" style="transition:all 0.4s ease"/>
+        <text x="${a ? 409 : 503}" y="145" text-anchor="middle" font-size="13" font-weight="700" fill="#111622">部件 3</text>
+        <text x="320" y="248" text-anchor="middle" font-size="12" fill="#465064">${a ? '三个独立实体沿接口咬合，并套上统一边界' : '点击执行：咬合并生成新边界'}</text>
+      `,
+      abstract: `
+        <rect x="110" y="84" width="112" height="92" rx="8" fill="${a ? 'transparent' : '#dbeafe'}" stroke="${a ? '#64748b' : '#2563eb'}" stroke-width="2" stroke-dasharray="${a ? '5 4' : 'none'}"/>
+        <text x="166" y="134" text-anchor="middle" font-size="12.5" font-weight="700" fill="${a ? '#64748b' : '#1d4ed8'}">${a ? '共享线框' : '实例 1（蓝）'}</text>
+        <rect x="264" y="84" width="112" height="92" rx="8" fill="${a ? 'transparent' : '#fee2e2'}" stroke="${a ? '#64748b' : '#dc2626'}" stroke-width="2" stroke-dasharray="${a ? '5 4' : 'none'}"/>
+        <text x="320" y="134" text-anchor="middle" font-size="12.5" font-weight="700" fill="${a ? '#64748b' : '#b91c1c'}">${a ? '共享线框' : '实例 2（红）'}</text>
+        <rect x="418" y="84" width="112" height="92" rx="8" fill="${a ? 'transparent' : '#e7ebf0'}" stroke="${a ? '#64748b' : '#111622'}" stroke-width="2" stroke-dasharray="${a ? '5 4' : 'none'}"/>
+        <text x="474" y="134" text-anchor="middle" font-size="12.5" font-weight="700" fill="${a ? '#64748b' : '#111622'}">${a ? '共享线框' : '实例 3（灰）'}</text>
+        <text x="320" y="232" text-anchor="middle" font-size="12" fill="#465064">${a ? '镜头拉远并褪去属性：仅保留共享的极简透明线框' : '点击执行：剥离表层差异，抽取透明线框'}</text>
+      `,
+      concretize: `
+        <rect x="190" y="68" width="260" height="136" rx="10" fill="${a ? '#ffffff' : 'transparent'}" stroke="${a ? '#111622' : '#64748b'}" stroke-width="2.2" stroke-dasharray="${a ? 'none' : '7 5'}"/>
+        ${a ? `
+          <text x="320" y="96" text-anchor="middle" font-size="13" font-weight="700" fill="#111622">已注入具体约束与现实参数</text>
+          <rect x="218" y="112" width="90" height="44" rx="6" fill="#eff6ff" stroke="#2563eb"/>
+          <text x="263" y="138" text-anchor="middle" font-size="11.5" font-weight="700" fill="#2563eb">时限 30m</text>
+          <rect x="332" y="112" width="90" height="44" rx="6" fill="#fef2f2" stroke="#dc2626"/>
+          <text x="377" y="138" text-anchor="middle" font-size="11.5" font-weight="700" fill="#dc2626">红线 ≤ 3项</text>
+          <text x="320" y="186" text-anchor="middle" font-size="11" fill="#465064">场景：每周一 10:00 研发对齐会</text>
+        ` : `<text x="320" y="142" text-anchor="middle" font-size="14" font-weight="700" fill="#64748b">[ 透明抽象线框 ]</text>`}
+        <text x="320" y="244" text-anchor="middle" font-size="12" fill="#465064">${a ? '镜头拉近并注入现实约束与属性' : '点击执行：向抽象线框注入现实细节'}</text>
+      `,
+      negate: `
+        <rect x="90" y="54" width="460" height="162" rx="12" fill="${a ? 'rgba(37,99,235,0.14)' : '#ffffff'}" stroke="${a ? '#2563eb' : '#cbd5e1'}" stroke-width="2"/>
+        <text x="112" y="78" font-size="11.5" font-weight="700" fill="${a ? '#1d4ed8' : '#64748b'}">${a ? '高亮：边界之外的全部补集空间（非 A）' : '全集画布空间'}</text>
+        <rect x="245" y="98" width="150" height="78" rx="8" fill="${a ? '#f6f7f9' : '#e7ebf0'}" stroke="${a ? '#dc2626' : '#64748b'}" stroke-width="2.2" stroke-dasharray="${a ? '6 4' : 'none'}"/>
+        <text x="320" y="142" text-anchor="middle" font-size="13.5" font-weight="700" fill="${a ? '#dc2626' : '#111622'}">${a ? '实体 A 坍缩为空洞' : '实体 A'}</text>
+        <text x="320" y="248" text-anchor="middle" font-size="12" fill="#465064">纯空间表达否定（零平面“×”符号二次解码开销）</text>
+      `,
+      recurse: `
+        <rect x="110" y="42" width="420" height="170" rx="12" fill="#ffffff" stroke="#64748b" stroke-width="1.8"/>
+        <text x="126" y="62" font-size="11" fill="#64748b">层级 1 · 边界</text>
+        <rect x="165" y="72" width="310" height="122" rx="10" fill="${a ? '#eff6ff' : '#f8fafc'}" stroke="${a ? '#2563eb' : '#94a3b8'}" stroke-width="1.8"/>
+        <text x="180" y="92" font-size="11" fill="${a ? '#2563eb' : '#64748b'}">层级 2 · 同构子边界</text>
+        <rect x="225" y="102" width="190" height="74" rx="8" fill="${a ? '#dbeafe' : '#f8fafc'}" stroke="${a ? '#1d4ed8' : '#cbd5e1'}" stroke-width="2"/>
+        <text x="320" y="136" text-anchor="middle" font-size="12" font-weight="700" fill="${a ? '#1d4ed8' : '#64748b'}">${a ? '层级 3 · 触底停止' : '层级 3'}</text>
+        <line x1="110" y1="224" x2="530" y2="224" stroke="#dc2626" stroke-width="${a ? 5 : 2.5}"/>
+        <text x="320" y="248" text-anchor="middle" font-size="12" font-weight="700" fill="#dc2626">不可穿透的终止平面（Base Case）${a ? ' · 已触达并安全停止' : ''}</text>
+      `
+    };
+
+    return drawings[id] || '';
+  }
+
+  function renderOpSelector() {
+    const groups = ['改状态', '看关系', '变粒度', '变维度', '控制流'];
+    const panel = $('#op-selector-panel');
+    panel.innerHTML = groups.map(g => `
+      <div class="op-group-title">${g}</div>
+      <div class="op-chip-grid">
+        ${operators.filter(o => o.group === g).map(o => `
+          <button class="op-chip ${o.id === activeOpId ? 'active' : ''}" data-op="${o.id}">
+            <span class="op-zh">${o.zh}</span>
+            <span class="op-en">${o.en}</span>
+          </button>
+        `).join('')}
+      </div>
+    `).join('');
+  }
+
+  $('#op-selector-panel').addEventListener('click', (e) => {
+    const chip = e.target.closest('.op-chip');
+    if (!chip) return;
+    activeOpId = chip.dataset.op;
+    opExecuted = false;
+    renderOpSelector();
+    renderOpStage();
+  });
+
+  $('#op-mode-seg').addEventListener('click', (e) => {
+    const b = e.target.closest('.seg-btn');
+    if (!b) return;
+    opMode = b.dataset.opmode;
+    $$('#op-mode-seg .seg-btn').forEach(el => el.classList.toggle('active', el.dataset.opmode === opMode));
+    $('#op-single-view').style.display = opMode === 'single' ? '' : 'none';
+    $('#op-compare-view').style.display = opMode === 'compare' ? '' : 'none';
+    renderOpStage();
+  });
+
+  $('#op-pair-seg').addEventListener('click', (e) => {
+    const b = e.target.closest('.seg-btn');
+    if (!b) return;
+    activePair = b.dataset.pair;
+    opExecuted = false;
+    $$('#op-pair-seg .seg-btn').forEach(el => el.classList.toggle('active', el.dataset.pair === activePair));
+    renderOpStage();
+  });
+
+  $('#op-trigger-btn').addEventListener('click', () => {
+    opExecuted = !opExecuted;
+    renderOpStage();
+  });
+
+  $('#op-reset-btn').addEventListener('click', () => {
+    opExecuted = false;
+    renderOpStage();
+  });
+
+  function renderOpStage() {
+    $('#op-trigger-btn').textContent = opExecuted
+      ? (opMode === 'compare' ? '同步复位初始态' : '切换回初始态')
+      : (opMode === 'compare' ? '同步触发双屏对比' : '执行空间动作');
+
+    if (opMode === 'single') {
+      const op = operators.find(o => o.id === activeOpId);
+      $('#op-title').textContent = `${op.zh}（${op.en}）`;
+      $('#op-group-badge').textContent = op.group;
+      $('#op-prims-badge').textContent = op.prims;
+      $('#op-def').textContent = op.def;
+      $('#op-contrast').textContent = op.contrast;
+      $('#op-example').textContent = op.example;
+      $('#op-stage-tag').textContent = `${op.en.toUpperCase()} · ${opExecuted ? '已执行动作' : '初始态'}`;
+      $('#op-state-pill').textContent = opExecuted ? '当前：已执行态' : '当前：初始态';
+      $('#op-state-pill').className = opExecuted ? 'pill pill-blue' : 'pill';
+      $('#op-svg').innerHTML = getOpDrawing(op.id, opExecuted, 'single');
+    } else {
+      const pair = opPairs[activePair];
+      const leftOp = operators.find(o => o.id === pair.left);
+      const rightOp = operators.find(o => o.id === pair.right);
+      $('#op-pair-rule').textContent = pair.rule;
+      $('#op-cmp-left-title').textContent = `${leftOp.zh}（${leftOp.en}）`;
+      $('#op-cmp-left-prims').textContent = leftOp.prims;
+      $('#op-cmp-left-def').textContent = leftOp.def;
+      $('#op-cmp-right-title').textContent = `${rightOp.zh}（${rightOp.en}）`;
+      $('#op-cmp-right-prims').textContent = rightOp.prims;
+      $('#op-cmp-right-def').textContent = rightOp.def;
+      $('#op-cmp-left-svg').innerHTML = getOpDrawing(leftOp.id, opExecuted, 'left');
+      $('#op-cmp-right-svg').innerHTML = getOpDrawing(rightOp.id, opExecuted, 'right');
+    }
+  }
+
+  // ==================== TAB 4: 4-STEP DYNAMIC SIMULATION LAB ====================
+  let currentLabCase = 'survivorship';
+  let currentLabStep = 0;
+
+  const labCases = {
+    survivorship: {
+      title: '实例 1：幸存者偏差（Survivorship Bias）—— 信息过滤型机制',
+      tag: 'HOMOGENEOUS SET AGGREGATION · 2 实体 + 1 滤网',
+      steps: [
+        '步骤 1（提取机制）：筛选机制拦截了大量样本，观察者仅基于通过筛选的残余样本做推断。',
+        '步骤 2（同质集合聚合装填）：遵守「实体 ≤ 3」硬上限，将海量样本聚合为 2 个液槽实体（左侧总体液槽 + 右侧幸存液槽）与 1 道滤网边界。',
+        '步骤 3（扰动与步进）：切换镜头至「宏观全局越界视角」，滤网左侧被遮蔽的 75% 灰色失败样本立刻显露。',
+        '步骤 4（极限压力测试）：拉动滤网孔径至 100%（无筛选），偏差归零；极度收窄孔径，右侧幸存液槽误导性趋于极致。'
+      ],
+      perturbed: false,
+      camera: 'right', // 'right' | 'macro'
+      aperture: 22 // 10..100
+    },
+    sandbox: {
+      title: '自由推演沙盒（Mini Sandbox）—— 强制「同屏活跃实体 ≤ 3」',
+      tag: 'FREE SANDBOX · HARD CAP ≤ 3',
+      steps: [
+        '步骤 1（提取机制）：选定你脑中的一个复杂概念，先识别核心驱动/约束关系，再摆上实体。',
+        '步骤 2（装填默认件与硬上限）：自由添加实体（最多 3 个）；若尝试放入第 4 个，系统会拦截并引导「折叠降维」。',
+        '步骤 3（施加扰动）：调极性、反转向量 180° 或拉动标尺，观察连锁反应是否生效。',
+        '步骤 4（极限测试）：把关键标尺推过红线，定位你的模型在何种条件下失效。'
+      ],
+      perturbed: false,
+      entities: [
+        { id: 1, name: '核心驱动 A', topo: 'block', pol: 'neutral' },
+        { id: 2, name: '目标状态 B', topo: 'fluid', pol: 'blue' }
+      ],
+      nextId: 3,
+      vecPol: 'blue', // blue | neutral | red
+      vecStr: 5,
+      vecFlipped: false,
+      scaleVal: 52,
+      scaleRed: 72
+    },
+    pathdep: {
+      title: '实例 2：路径依赖（Path Dependence）—— 动态锁定型机制',
+      tag: 'DYNAMIC LOCK-IN · 轨迹下陷',
+      steps: [
+        '步骤 1（提取机制）：沿既有路径推进得越深，切换路径的阻力增长越快，最终超过切换收益。',
+        '步骤 2（装填默认件）：1 个灰白方块置于分叉双轨之上；1 根红色阻尼箭头连至带红线滑轨标尺；启用三阶段时间轨。',
+        '步骤 3（扰动与步进）：将时间轨从 T-1 推进至 T+1，既有轨道下陷成深沟，红色阻尼冲破警戒红线导致锁定。',
+        '步骤 4（极限压力测试）：施加超过沟深的「外部蓝色冲击向量」或直接「拆除既有轨道重建画布」，即可解除锁定。'
+      ],
+      perturbed: false,
+      timeIdx: 0, // 0: T-1, 1: T0, 2: T+1
+      shockForce: 0, // 0..100
+      rebuilt: false
+    },
+    negfeedback: {
+      title: '实例 3：负反馈（Negative Feedback）—— 稳态调控型机制',
+      tag: 'CLOSED-LOOP · 闭环稳态',
+      steps: [
+        '步骤 1（提取机制）：输出偏离目标阈值后，触发反向抑制力将系统拉回稳态。',
+        '步骤 2（装填默认件）：实体 A 与实体 B 置于闭环时间轨上，A 以蓝色向量推动 B，B 的状态实时映射至红线标尺。',
+        '步骤 3（扰动与步进）：调高 A 的推力使 B 膨胀触及红线，系统自动激活 B→A 的红色阻尼向量，将 B 拉回红线以下。',
+        '步骤 4（极限压力测试）：拉长闭环上的「反馈延迟（Lag）」，红色阻尼到达过晚，系统从稳态退化为剧烈震荡失控。'
+      ],
+      perturbed: false,
+      drive: 62, // 20..100
+      lag: 2 // 1..18 frames
+    }
+  };
+
+  // Negative feedback simulation buffer
+  const fbSim = {
+    history: new Array(60).fill(48),
+    bVal: 48,
+    aEff: 62,
+    dampQueue: new Array(20).fill(0)
+  };
+
+  function resetFeedbackSim() {
+    fbSim.history = new Array(60).fill(48);
+    fbSim.bVal = 48;
+    fbSim.aEff = labCases.negfeedback.drive;
+    fbSim.dampQueue = new Array(20).fill(0);
+  }
+
+  function stepFeedbackSim() {
+    const cfg = labCases.negfeedback;
+    const targetRedline = 68;
+    // Delayed damping signal
+    const delayedB = fbSim.dampQueue[Math.max(0, cfg.lag - 1)] || fbSim.bVal;
+    const excess = Math.max(0, delayedB - targetRedline);
+    const damping = excess * 1.45;
+    fbSim.aEff = Math.max(5, cfg.drive - damping);
+    // B responds to A drive minus natural decay
+    const nextB = fbSim.bVal + (fbSim.aEff - fbSim.bVal * 0.85) * 0.24;
+    fbSim.bVal = Math.max(5, Math.min(125, nextB));
+    fbSim.dampQueue.unshift(fbSim.bVal);
+    fbSim.dampQueue.length = 20;
+    fbSim.history.push(fbSim.bVal);
+    if (fbSim.history.length > 60) fbSim.history.shift();
+  }
+
+  function startFeedbackLoop() {
+    stopFeedbackLoop();
+    feedbackAnimId = setInterval(() => {
+      if (currentLabCase === 'negfeedback') {
+        stepFeedbackSim();
+        renderLabSVG();
+        renderLabMetrics();
+      }
+    }, 110);
+  }
+
+  function stopFeedbackLoop() {
+    if (feedbackAnimId) {
+      clearInterval(feedbackAnimId);
+      feedbackAnimId = null;
+    }
+  }
+
+  function markLabPerturbed() {
+    labCases[currentLabCase].perturbed = true;
+    const badge = $('#lab-mastery-badge');
+    badge.textContent = '已通过可扰动推演验证 ✓';
+    badge.className = 'pill pill-green';
+  }
+
+  function renderLab() {
+    const c = labCases[currentLabCase];
+    $('#lab-case-title').textContent = c.title;
+    $('#lab-stage-tag').textContent = c.tag;
+    $('#lab-step-text').textContent = c.steps[currentLabStep];
+    $$('#lab-steps .p-step').forEach((el, idx) => el.classList.toggle('active', idx === currentLabStep));
+    const badge = $('#lab-mastery-badge');
+    badge.textContent = c.perturbed ? '已通过可扰动推演验证 ✓' : '等待施加扰动验证';
+    badge.className = c.perturbed ? 'pill pill-green' : 'pill';
+
+    renderLabControls();
+    renderLabSVG();
+    renderLabMetrics();
+
+    if (currentLabCase === 'negfeedback') {
+      startFeedbackLoop();
+    } else {
+      stopFeedbackLoop();
+    }
+  }
+
+  $('#lab-case-seg').addEventListener('click', (e) => {
+    const btn = e.target.closest('.seg-btn');
+    if (!btn) return;
+    currentLabCase = btn.dataset.case;
+    currentLabStep = 0;
+    $$('#lab-case-seg .seg-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    if (currentLabCase === 'negfeedback') resetFeedbackSim();
+    renderLab();
+  });
+
+  $('#lab-steps').addEventListener('click', (e) => {
+    const st = e.target.closest('.p-step');
+    if (!st) return;
+    currentLabStep = Number(st.dataset.step);
+    // Helpful guided state jump when clicking step 3 or 4
+    if (currentLabCase === 'survivorship' && currentLabStep === 2) {
+      labCases.survivorship.camera = 'macro';
+      markLabPerturbed();
+    } else if (currentLabCase === 'pathdep' && currentLabStep === 2) {
+      labCases.pathdep.timeIdx = 2;
+      markLabPerturbed();
+    } else if (currentLabCase === 'negfeedback' && currentLabStep === 3) {
+      labCases.negfeedback.lag = 14;
+      markLabPerturbed();
+    }
+    renderLab();
+  });
+
+  function renderLabControls() {
+    const box = $('#lab-controls');
+    if (currentLabCase === 'survivorship') {
+      const s = labCases.survivorship;
+      box.innerHTML = `
+        <div class="ctrl-group">
+          <span class="ctrl-label"><span>观察镜头位置（步骤 3 扰动）</span></span>
+          <div class="seg-group" id="surv-cam-seg">
+            <button class="seg-btn ${s.camera === 'right' ? 'active' : ''}" data-cam="right">锁定滤网右侧（局部视野）</button>
+            <button class="seg-btn ${s.camera === 'macro' ? 'active' : ''}" data-cam="macro">宏观全局越界视角</button>
+          </div>
+        </div>
+        <div class="ctrl-group">
+          <label class="ctrl-label"><span>滤网孔径（步骤 4 极限测试）</span><span class="ctrl-val" id="surv-ap-val">${s.aperture}%</span></label>
+          <input type="range" id="surv-ap-slider" min="10" max="100" value="${s.aperture}">
+        </div>
+      `;
+      $('#surv-cam-seg').addEventListener('click', (e) => {
+        const b = e.target.closest('.seg-btn');
+        if (!b) return;
+        s.camera = b.dataset.cam;
+        markLabPerturbed();
+        renderLab();
+      });
+      $('#surv-ap-slider').addEventListener('input', (e) => {
+        s.aperture = Number(e.target.value);
+        $('#surv-ap-val').textContent = s.aperture + '%';
+        markLabPerturbed();
+        renderLabSVG();
+        renderLabMetrics();
+      });
+    } else if (currentLabCase === 'pathdep') {
+      const p = labCases.pathdep;
+      box.innerHTML = `
+        <div class="ctrl-group">
+          <span class="ctrl-label"><span>三阶段时间轨（步骤 3 步进）</span></span>
+          <div class="seg-group" id="pd-time-seg">
+            <button class="seg-btn ${p.timeIdx === 0 ? 'active' : ''}" data-t="0">T-1 分叉口</button>
+            <button class="seg-btn ${p.timeIdx === 1 ? 'active' : ''}" data-t="1">T0 推进初期</button>
+            <button class="seg-btn ${p.timeIdx === 2 ? 'active' : ''}" data-t="2">T+1 深度锁定</button>
+          </div>
+        </div>
+        <div class="ctrl-group">
+          <label class="ctrl-label"><span>外部蓝色冲击向量（步骤 4 破局）</span><span class="ctrl-val" id="pd-shock-val">${p.shockForce}</span></label>
+          <input type="range" id="pd-shock-slider" min="0" max="100" value="${p.shockForce}">
+        </div>
+        <div>
+          <button class="btn btn-red btn-sm" id="pd-rebuild-btn">${p.rebuilt ? '恢复既有轨道' : '拆除轨道重建画布'}</button>
+        </div>
+      `;
+      $('#pd-time-seg').addEventListener('click', (e) => {
+        const b = e.target.closest('.seg-btn');
+        if (!b) return;
+        p.timeIdx = Number(b.dataset.t);
+        p.rebuilt = false;
+        markLabPerturbed();
+        renderLab();
+      });
+      $('#pd-shock-slider').addEventListener('input', (e) => {
+        p.shockForce = Number(e.target.value);
+        p.rebuilt = false;
+        $('#pd-shock-val').textContent = p.shockForce;
+        markLabPerturbed();
+        renderLabSVG();
+        renderLabMetrics();
+      });
+      $('#pd-rebuild-btn').addEventListener('click', () => {
+        p.rebuilt = !p.rebuilt;
+        if (p.rebuilt) {
+          p.timeIdx = 0;
+          p.shockForce = 0;
+        }
+        markLabPerturbed();
+        renderLab();
+      });
+    } else if (currentLabCase === 'sandbox') {
+      const sb = labCases.sandbox;
+      box.innerHTML = `
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;width:100%;">
+          <input type="text" id="sb-name-input" class="text-input" placeholder="新实体名称（如：外部约束 C）" style="width:185px;">
+          <div class="seg-group" id="sb-topo-seg">
+            <button class="seg-btn active" data-sbtopo="block">方块 Block</button>
+            <button class="seg-btn" data-sbtopo="fluid">液槽 Fluid</button>
+            <button class="seg-btn" data-sbtopo="slot">空槽 Slot</button>
+          </div>
+          <button class="btn btn-primary btn-sm" id="sb-add-btn">+ 添加实体 (${sb.entities.length}/3)</button>
+          <button class="btn btn-sm" id="sb-fold-btn">折叠降维 (合并为 1 边界)</button>
+          <button class="btn btn-blue btn-sm" id="sb-perturb-btn">施加随机扰动</button>
+        </div>
+        <div class="ctrl-group">
+          <span class="ctrl-label"><span>主向量极性（Polarity）与方向</span></span>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <div class="seg-group" id="sb-vpol-seg">
+              <button class="seg-btn ${sb.vecPol === 'blue' ? 'active' : ''}" data-vp="blue">蓝 · 驱动</button>
+              <button class="seg-btn ${sb.vecPol === 'neutral' ? 'active' : ''}" data-vp="neutral">灰 · 指向</button>
+              <button class="seg-btn ${sb.vecPol === 'red' ? 'active' : ''}" data-vp="red">红 · 阻尼</button>
+            </div>
+            <button class="btn btn-sm" id="sb-flip-btn">反转 180°</button>
+          </div>
+        </div>
+        <div class="ctrl-group">
+          <label class="ctrl-label"><span>标尺读数（红线 = ${sb.scaleRed}%）</span><span class="ctrl-val" id="sb-scale-lbl">${sb.scaleVal}%</span></label>
+          <input type="range" id="sb-scale-slider" min="10" max="98" value="${sb.scaleVal}">
+        </div>
+      `;
+      let selectedTopo = 'block';
+      $('#sb-topo-seg').addEventListener('click', (e) => {
+        const b = e.target.closest('.seg-btn');
+        if (!b) return;
+        selectedTopo = b.dataset.sbtopo;
+        $$('#sb-topo-seg .seg-btn').forEach(el => el.classList.toggle('active', el.dataset.sbtopo === selectedTopo));
+      });
+      $('#sb-add-btn').addEventListener('click', () => {
+        if (sb.entities.length >= 3) {
+          showToast('已达同屏活跃实体硬上限（≤ 3）！请先点击「折叠降维」合并次要实体');
+          return;
+        }
+        const raw = $('#sb-name-input').value.trim();
+        const name = raw || ('新实体 ' + String.fromCharCode(64 + sb.nextId));
+        sb.entities.push({ id: sb.nextId++, name, topo: selectedTopo, pol: 'neutral' });
+        markLabPerturbed();
+        renderLab();
+      });
+      $('#sb-fold-btn').addEventListener('click', () => {
+        if (sb.entities.length <= 1) {
+          showToast('画布仅剩 1 个实体，无需继续折叠');
+          return;
+        }
+        const last = sb.entities.pop();
+        const prev = sb.entities[sb.entities.length - 1];
+        prev.name = `[边界折叠：${prev.name.replace(/^\[边界折叠：|\]$/g, '')}+${last.name.slice(0, 4)}]`;
+        prev.topo = 'block';
+        markLabPerturbed();
+        showToast('已套用边界折叠为单个聚合实体，释放 1 个名额');
+        renderLab();
+      });
+      $('#sb-perturb-btn').addEventListener('click', () => {
+        sb.scaleVal = sb.scaleVal >= sb.scaleRed ? 38 : 86;
+        sb.vecFlipped = !sb.vecFlipped;
+        markLabPerturbed();
+        renderLab();
+        showToast(sb.scaleVal >= sb.scaleRed ? '扰动已突破临界红线！观察实体状态变红' : '已回拉至安全区间并反转向量');
+      });
+      $('#sb-vpol-seg').addEventListener('click', (e) => {
+        const b = e.target.closest('.seg-btn');
+        if (!b) return;
+        sb.vecPol = b.dataset.vp;
+        markLabPerturbed();
+        renderLab();
+      });
+      $('#sb-flip-btn').addEventListener('click', () => {
+        sb.vecFlipped = !sb.vecFlipped;
+        markLabPerturbed();
+        renderLab();
+      });
+      $('#sb-scale-slider').addEventListener('input', (e) => {
+        sb.scaleVal = Number(e.target.value);
+        $('#sb-scale-lbl').textContent = sb.scaleVal + '%';
+        markLabPerturbed();
+        renderLabSVG();
+        renderLabMetrics();
+      });
+    } else if (currentLabCase === 'sandbox') {
+      const sb = labCases.sandbox;
+      const over = sb.scaleVal >= sb.scaleRed;
+      box.innerHTML = `
+        <div class="metric-card"><div class="metric-k">当前活跃实体数（硬上限 ≤ 3）</div><div class="metric-v" style="color:${sb.entities.length === 3 ? 'var(--blue)' : 'var(--ink)'};">${sb.entities.length} / 3</div></div>
+        <div class="metric-card"><div class="metric-k">主向量方向与极性</div><div class="metric-v" style="font-size:15px;">${sb.vecFlipped ? '已反转 180°' : '正向'} · ${sb.vecPol.toUpperCase()}</div></div>
+        <div class="metric-card"><div class="metric-k">临界红线判定</div><div class="metric-v" style="font-size:15px;color:${over ? 'var(--red)' : 'var(--green)'};">${over ? '已越线（失效边界触发）' : '安全区间'}</div></div>
+      `;
+    } else {
+      const f = labCases.negfeedback;
+      box.innerHTML = `
+        <div class="ctrl-group">
+          <label class="ctrl-label"><span>实体 A 推力强度（步骤 3 扰动）</span><span class="ctrl-val" id="fb-drive-val">${f.drive}</span></label>
+          <input type="range" id="fb-drive-slider" min="25" max="100" value="${f.drive}">
+        </div>
+        <div class="ctrl-group">
+          <label class="ctrl-label"><span>闭环反馈延迟 Lag（步骤 4 极限测试）</span><span class="ctrl-val" id="fb-lag-val">${f.lag} 拍</span></label>
+          <input type="range" id="fb-lag-slider" min="1" max="18" value="${f.lag}">
+        </div>
+        <div>
+          <button class="btn btn-sm" id="fb-reset-btn">重置波形</button>
+        </div>
+      `;
+      $('#fb-drive-slider').addEventListener('input', (e) => {
+        f.drive = Number(e.target.value);
+        $('#fb-drive-val').textContent = f.drive;
+        markLabPerturbed();
+      });
+      $('#fb-lag-slider').addEventListener('input', (e) => {
+        f.lag = Number(e.target.value);
+        $('#fb-lag-val').textContent = f.lag + ' 拍';
+        markLabPerturbed();
+      });
+      $('#fb-reset-btn').addEventListener('click', () => {
+        resetFeedbackSim();
+        showToast('已重置反馈波形');
+      });
+    }
+  }
+
+  function renderLabSVG() {
+    const svg = $('#lab-svg');
+    if (currentLabCase === 'survivorship') {
+      const s = labCases.survivorship;
+      const grayPassed = Math.round(((s.aperture - 10) / 90) * 12);
+      const grayBlocked = 12 - grayPassed;
+      const visibleBlueRate = Math.round((4 / (4 + grayPassed)) * 100);
+      const masked = s.camera === 'right';
+      const dashGap = Math.round(6 + (s.aperture / 100) * 32);
+      const colH = 156;
+      const leftGrayH = Math.round((grayBlocked / 16) * colH);
+      const rightTotalH = Math.round(((4 + grayPassed) / 16) * colH);
+      const rightBlueH = Math.round((4 / 16) * colH);
+      const rightGrayH = rightTotalH - rightBlueH;
+
+      svg.innerHTML = `
+        <rect x="52" y="48" width="276" height="224" rx="10" fill="#ffffff" stroke="#cbd5e1"/>
+        <text x="190" y="70" text-anchor="middle" font-size="11.5" font-weight="700" fill="#64748b">实体 1：被拦截总体集合（液槽聚合）</text>
+        <rect x="135" y="90" width="110" height="${colH}" rx="8" fill="#f8fafc" stroke="#64748b" stroke-width="2"/>
+        <rect x="137" y="${90 + colH - leftGrayH}" width="106" height="${Math.max(0, leftGrayH - 2)}" rx="6" fill="#cbd5e1"/>
+        <text x="190" y="264" text-anchor="middle" font-size="11" fill="#465064">未通过样本占总体 ${Math.round((grayBlocked / 16) * 100)}%</text>
+        ${masked ? `
+          <rect x="52" y="48" width="276" height="224" rx="10" fill="#1e293b" fill-opacity="0.93"/>
+          <text x="190" y="150" text-anchor="middle" font-size="14" font-weight="700" fill="#ffffff">镜头盲区（黑盒未观测）</text>
+          <text x="190" y="174" text-anchor="middle" font-size="11.5" fill="#cbd5e1">切至「宏观全局视角」显露被拦截集合</text>
+        ` : ''}
+
+        <line x1="380" y1="44" x2="380" y2="274" stroke="#111622" stroke-width="6" stroke-dasharray="14 ${dashGap}"/>
+        <text x="380" y="294" text-anchor="middle" font-size="11.5" font-weight="700" fill="#111622">边界：滤网（孔径 ${s.aperture}%）</text>
+
+        <rect x="432" y="48" width="276" height="224" rx="10" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>
+        <text x="570" y="70" text-anchor="middle" font-size="11.5" font-weight="700" fill="#2563eb">实体 2：幸存可见子集（液槽聚合）</text>
+        <rect x="515" y="90" width="110" height="${colH}" rx="8" fill="#f8fafc" stroke="#2563eb" stroke-width="2"/>
+        <rect x="517" y="${90 + colH - rightTotalH}" width="106" height="${Math.max(0, rightGrayH)}" rx="4" fill="#cbd5e1"/>
+        <rect x="517" y="${90 + colH - rightBlueH}" width="106" height="${Math.max(0, rightBlueH - 2)}" rx="6" fill="#93c5fd"/>
+        <text x="570" y="264" text-anchor="middle" font-size="11" font-weight="700" fill="#1d4ed8">可见蓝色占比 ${visibleBlueRate}%（真实仅 25%）</text>
+      `;
+    } else if (currentLabCase === 'sandbox') {
+      const sb = labCases.sandbox;
+      const over = sb.scaleVal >= sb.scaleRed;
+      const vColor = { blue: '#2563eb', neutral: '#64748b', red: '#dc2626' }[sb.vecPol];
+      const count = sb.entities.length;
+      const xs = count === 1 ? [380] : count === 2 ? [190, 460] : [135, 345, 555];
+
+      let nodesSvg = sb.entities.map((ent, idx) => {
+        const cx = xs[idx];
+        const isRisk = over && idx === count - 1;
+        const fill = isRisk ? '#fee2e2' : ent.pol === 'blue' ? '#dbeafe' : '#e7ebf0';
+        const stroke = isRisk ? '#dc2626' : ent.pol === 'blue' ? '#2563eb' : '#64748b';
+        if (ent.topo === 'fluid') {
+          const fh = Math.round(74 * (sb.scaleVal / 100));
+          return `
+            <rect x="${cx - 58}" y="76" width="116" height="92" rx="8" fill="#ffffff" stroke="${stroke}" stroke-width="2.2"/>
+            <rect x="${cx - 56}" y="${166 - fh}" width="112" height="${fh}" rx="6" fill="${fill}"/>
+            <text x="${cx}" y="128" text-anchor="middle" font-size="12" font-weight="700" fill="#111622">${ent.name}</text>
+            <text x="${cx}" y="186" text-anchor="middle" font-size="10.5" fill="#64748b">液槽 Fluid</text>
+          `;
+        } else if (ent.topo === 'slot') {
+          return `
+            <rect x="${cx - 58}" y="86" width="116" height="72" rx="8" fill="rgba(255,255,255,0.6)" stroke="${stroke}" stroke-width="2.2" stroke-dasharray="7 5"/>
+            <text x="${cx}" y="126" text-anchor="middle" font-size="12" font-weight="700" fill="#465064">${ent.name}</text>
+            <text x="${cx}" y="178" text-anchor="middle" font-size="10.5" fill="#64748b">空槽 Slot</text>
+          `;
+        }
+        return `
+          <rect x="${cx - 58}" y="86" width="116" height="72" rx="8" fill="${fill}" stroke="${stroke}" stroke-width="2.2"/>
+          <text x="${cx}" y="126" text-anchor="middle" font-size="12" font-weight="700" fill="#111622">${ent.name}</text>
+          <text x="${cx}" y="178" text-anchor="middle" font-size="10.5" fill="#64748b">方块 Block</text>
+        `;
+      }).join('');
+
+      let arrowsSvg = '';
+      if (count >= 2) {
+        for (let i = 0; i < count - 1; i++) {
+          const x1 = sb.vecFlipped ? xs[i + 1] - 64 : xs[i] + 64;
+          const x2 = sb.vecFlipped ? xs[i] + 64 : xs[i + 1] - 64;
+          arrowsSvg += `<line x1="${x1}" y1="122" x2="${x2}" y2="122" stroke="${vColor}" stroke-width="${sb.vecStr}" ${sb.vecPol === 'red' ? 'stroke-dasharray="8 5"' : ''} marker-end="url(#sb-arr)"/>`;
+        }
+      }
+
+      const sx0 = 130, sx1 = 630, sw = sx1 - sx0;
+      const vx = sx0 + (sb.scaleVal / 100) * sw;
+      const rx = sx0 + (sb.scaleRed / 100) * sw;
+
+      svg.innerHTML = `
+        <defs>
+          <marker id="sb-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="${vColor}"/></marker>
+        </defs>
+        ${arrowsSvg}
+        ${nodesSvg}
+        <line x1="${sx0}" y1="242" x2="${sx1}" y2="242" stroke="#cbd5e1" stroke-width="8" stroke-linecap="round"/>
+        <line x1="${sx0}" y1="242" x2="${vx}" y2="242" stroke="${over ? '#dc2626' : '#2563eb'}" stroke-width="8" stroke-linecap="round"/>
+        <line x1="${rx}" y1="222" x2="${rx}" y2="262" stroke="#dc2626" stroke-width="2.5"/>
+        <circle cx="${vx}" cy="242" r="8" fill="#111622" stroke="#ffffff" stroke-width="2.5"/>
+        <text x="${rx}" y="216" text-anchor="middle" font-size="10.5" font-weight="700" fill="#dc2626">临界红线 ${sb.scaleRed}%</text>
+        <text x="380" y="284" text-anchor="middle" font-size="11.5" font-weight="700" fill="${over ? '#dc2626' : '#465064'}">${over ? '扰动已突破临界阈值 · 末端实体进入风险红态' : '处于稳态安全区间 · 拖滑块或点「施加随机扰动」测试反应'}</text>
+      `;
+    } else if (currentLabCase === 'pathdep') {
+      const p = labCases.pathdep;
+      const depthByTime = [0, 34, 72];
+      const dampByTime = [18, 52, 88];
+      const depth = p.rebuilt ? 0 : depthByTime[p.timeIdx];
+      const damp = p.rebuilt ? 10 : dampByTime[p.timeIdx];
+      const redline = 65;
+      const brokenOut = p.rebuilt || p.shockForce > damp;
+      const cubeY = brokenOut && p.shockForce > damp ? 86 : 164 + depth * 0.55;
+      const cubeX = brokenOut && p.shockForce > damp ? 420 : (160 + p.timeIdx * 135);
+
+      svg.innerHTML = `
+        <defs>
+          <marker id="pd-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#dc2626"/></marker>
+          <marker id="pd-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#2563eb"/></marker>
+        </defs>
+        <!-- Track B (better alternative) -->
+        <line x1="80" y1="108" x2="540" y2="108" stroke="#2563eb" stroke-width="4" stroke-dasharray="8 6"/>
+        <text x="536" y="96" text-anchor="end" font-size="11.5" font-weight="700" fill="#2563eb">更优替代轨道 B</text>
+
+        <!-- Track A (sinks into trench over time) -->
+        <path d="M80 186 L150 186 Q320 ${186 + depth * 1.15} 540 ${186 + depth * 0.9}" fill="none" stroke="#64748b" stroke-width="6"/>
+        <text x="536" y="${210 + depth * 0.85}" text-anchor="end" font-size="11.5" font-weight="700" fill="#465064">${p.rebuilt ? '已拆除旧轨 · 新建平直画布' : '既有轨道 A（下陷深度 ' + depth + '）'}</text>
+
+        <!-- Entity Cube -->
+        <rect x="${cubeX - 28}" y="${cubeY - 22}" width="56" height="44" rx="7" fill="${brokenOut ? '#dbeafe' : '#e7ebf0'}" stroke="${brokenOut ? '#2563eb' : '#111622'}" stroke-width="2.2"/>
+        <text x="${cubeX}" y="${cubeY + 5}" text-anchor="middle" font-size="12" font-weight="700" fill="#111622">实体</text>
+
+        ${p.shockForce > 0 ? `
+          <line x1="${cubeX}" y1="${cubeY + 46}" x2="${cubeX}" y2="${cubeY + 26}" stroke="#2563eb" stroke-width="${Math.max(3, p.shockForce / 14)}" marker-end="url(#pd-b)"/>
+          <text x="${cubeX + 12}" y="${cubeY + 46}" font-size="11" font-weight="700" fill="#2563eb">蓝色冲击 ${p.shockForce}</text>
+        ` : ''}
+
+        <!-- Red Damping Scale on Right -->
+        <rect x="576" y="54" width="146" height="214" rx="10" fill="#ffffff" stroke="#dfe3ea"/>
+        <text x="649" y="76" text-anchor="middle" font-size="11.5" font-weight="700" fill="#111622">切换阻力标尺</text>
+        <line x1="649" y1="242" x2="649" y2="96" stroke="#e2e8f0" stroke-width="10" stroke-linecap="round"/>
+        <line x1="649" y1="242" x2="649" y2="${242 - (damp / 100) * 146}" stroke="${damp > redline ? '#dc2626' : '#64748b'}" stroke-width="10" stroke-linecap="round"/>
+        <line x1="608" y1="${242 - (redline / 100) * 146}" x2="690" y2="${242 - (redline / 100) * 146}" stroke="#dc2626" stroke-width="2.5"/>
+        <text x="649" y="${236 - (redline / 100) * 146}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#dc2626">锁定红线 65</text>
+        <text x="649" y="260" text-anchor="middle" font-size="11" font-weight="700" fill="${damp > redline ? '#dc2626' : '#465064'}">阻尼 ${damp}</text>
+      `;
+    } else {
+      const f = labCases.negfeedback;
+      const bVal = fbSim.bVal;
+      const redline = 68;
+      const over = bVal > redline;
+      const bSize = Math.round(44 + Math.min(48, bVal * 0.42));
+      const pts = fbSim.history.map((v, i) => {
+        const x = 396 + (i / 59) * 326;
+        const y = 248 - Math.min(180, (v / 120) * 180);
+        return `${x.toFixed(1)},${y.toFixed(1)}`;
+      }).join(' ');
+      const redY = 248 - (redline / 120) * 180;
+
+      svg.innerHTML = `
+        <defs>
+          <marker id="fb-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#2563eb"/></marker>
+          <marker id="fb-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#dc2626"/></marker>
+        </defs>
+        <!-- Closed loop diagram on left -->
+        <path d="M138 112 C185 68, 245 68, 286 112" fill="none" stroke="#2563eb" stroke-width="${Math.max(2.5, fbSim.aEff / 22)}" marker-end="url(#fb-b)"/>
+        <path d="M286 196 C245 242, 185 242, 138 196" fill="none" stroke="#dc2626" stroke-width="${over ? 4.5 : 2}" stroke-dasharray="6 4" marker-end="url(#fb-r)"/>
+        <rect x="64" y="122" width="84" height="64" rx="8" fill="#e7ebf0" stroke="#64748b" stroke-width="2"/>
+        <text x="106" y="152" text-anchor="middle" font-size="13" font-weight="700" fill="#111622">实体 A</text>
+        <text x="106" y="170" text-anchor="middle" font-size="10.5" fill="#465064">有效输出 ${Math.round(fbSim.aEff)}</text>
+
+        <rect x="${304 - bSize / 2}" y="${154 - bSize / 2}" width="${bSize}" height="${bSize}" rx="8" fill="${over ? '#fee2e2' : '#dbeafe'}" stroke="${over ? '#dc2626' : '#2563eb'}" stroke-width="2.2"/>
+        <text x="304" y="159" text-anchor="middle" font-size="13" font-weight="700" fill="${over ? '#b91c1c' : '#1d4ed8'}">B: ${Math.round(bVal)}</text>
+
+        <text x="212" y="72" text-anchor="middle" font-size="11" font-weight="700" fill="#2563eb">蓝色推力</text>
+        <text x="212" y="246" text-anchor="middle" font-size="11" font-weight="700" fill="#dc2626">红色阻尼（延迟 ${f.lag} 拍）</text>
+
+        <!-- Real-time oscilloscope on right -->
+        <rect x="382" y="48" width="352" height="220" rx="10" fill="#ffffff" stroke="#dfe3ea"/>
+        <text x="396" y="68" font-size="11.5" font-weight="700" fill="#111622">B 状态实时标尺轨迹（红线阈值 = 68）</text>
+        <line x1="396" y1="${redY.toFixed(1)}" x2="722" y2="${redY.toFixed(1)}" stroke="#dc2626" stroke-width="1.8" stroke-dasharray="5 4"/>
+        <polyline points="${pts}" fill="none" stroke="${f.lag >= 10 ? '#dc2626' : '#2563eb'}" stroke-width="2.6" stroke-linejoin="round"/>
+      `;
+    }
+  }
+
+  function renderLabMetrics() {
+    const box = $('#lab-metrics');
+    if (currentLabCase === 'survivorship') {
+      const s = labCases.survivorship;
+      const grayPassed = Math.round(((s.aperture - 10) / 90) * 12);
+      const visibleBlueRate = Math.round((4 / (4 + grayPassed)) * 100);
+      const trueBlueRate = 25; // 4 / 16
+      const bias = visibleBlueRate - trueBlueRate;
+      box.innerHTML = `
+        <div class="metric-card"><div class="metric-k">右侧可见蓝色占比</div><div class="metric-v" style="color:var(--blue);">${visibleBlueRate}%</div></div>
+        <div class="metric-card"><div class="metric-k">总体真实蓝色占比</div><div class="metric-v">${trueBlueRate}%</div></div>
+        <div class="metric-card"><div class="metric-k">样本推断偏差</div><div class="metric-v" style="color:${bias > 20 ? 'var(--red)' : 'var(--green)'};">+${bias}%</div></div>
+      `;
+    } else if (currentLabCase === 'pathdep') {
+      const p = labCases.pathdep;
+      const damp = p.rebuilt ? 10 : [18, 52, 88][p.timeIdx];
+      const locked = !p.rebuilt && damp > 65 && p.shockForce <= damp;
+      box.innerHTML = `
+        <div class="metric-card"><div class="metric-k">当前切换阻尼</div><div class="metric-v" style="color:${damp > 65 ? 'var(--red)' : 'var(--ink)'};">${damp}</div></div>
+        <div class="metric-card"><div class="metric-k">外部冲击向量</div><div class="metric-v" style="color:var(--blue);">${p.shockForce}</div></div>
+        <div class="metric-card"><div class="metric-k">系统状态判定</div><div class="metric-v" style="font-size:15px;color:${locked ? 'var(--red)' : 'var(--green)'};">${locked ? '深度锁定（无法跨轨）' : '可自由切换 / 已破局'}</div></div>
+      `;
+    } else {
+      const f = labCases.negfeedback;
+      const recent = fbSim.history.slice(-20);
+      const amp = Math.round(Math.max(...recent) - Math.min(...recent));
+      const status = amp > 30 ? '剧烈震荡 / 失控' : amp > 12 ? '阻尼波动' : '稳态收敛';
+      box.innerHTML = `
+        <div class="metric-card"><div class="metric-k">实体 B 当前量级</div><div class="metric-v">${Math.round(fbSim.bVal)}</div></div>
+        <div class="metric-card"><div class="metric-k">近 20 拍振幅</div><div class="metric-v" style="color:${amp > 30 ? 'var(--red)' : 'var(--blue)'};">${amp}</div></div>
+        <div class="metric-card"><div class="metric-k">稳态诊断</div><div class="metric-v" style="font-size:15px;color:${amp > 30 ? 'var(--red)' : 'var(--green)'};">${status}</div></div>
+      `;
+    }
+  }
+
+  // ==================== TAB 5: DRILL, DECISIONS & GLOSSARY ====================
+  const drillState = safeStorageGet('sml_drill_v1', {
+    obj: '一次项目周会',
+    done: {}
+  });
+
+  function renderDrill() {
+    const obj = drillState.obj;
+    const doneCount = operators.filter(o => drillState.done[o.id]).length;
+    $('#drill-counter').textContent = `已完成 ${doneCount} / 10`;
+    $('#drill-progress-fill').style.width = `${(doneCount / 10) * 100}%`;
+
+    $$('#drill-preset-seg .seg-btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.obj === obj);
+    });
+
+    const list = $('#drill-list');
+    list.innerHTML = operators.map((op, idx) => {
+      const checked = !!drillState.done[op.id];
+      return `
+        <div class="drill-card ${checked ? 'done' : ''}">
+          <div class="drill-top">
+            <div>
+              <strong style="font-size:14px;">${idx + 1}. ${op.zh}（${op.en}）</strong>
+              <span class="pill" style="margin-left:6px;font-size:11px;">${op.prims}</span>
+            </div>
+            <button class="btn btn-sm ${checked ? 'btn-primary' : ''}" data-drill-toggle="${op.id}">
+              ${checked ? '已完成 ✓' : '标记完成'}
+            </button>
+          </div>
+          <p style="font-size:12.5px;color:var(--ink-2);">
+            对「<strong>${obj}</strong>」执行：${op.def}
+          </p>
+        </div>
+      `;
+    }).join('');
+  }
+
+  $('#drill-list').addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-drill-toggle]');
+    if (!btn) return;
+    const id = btn.dataset.drillToggle;
+    drillState.done[id] = !drillState.done[id];
+    safeStorageSet('sml_drill_v1', drillState);
+    renderDrill();
+    const count = operators.filter(o => drillState.done[o.id]).length;
+    if (count === 10) showToast('已完成「' + drillState.obj + '」全部 10 算子空间演练！');
+  });
+
+  $('#drill-preset-seg').addEventListener('click', (e) => {
+    const btn = e.target.closest('.seg-btn');
+    if (!btn) return;
+    drillState.obj = btn.dataset.obj;
+    $('#drill-custom-input').value = '';
+    safeStorageSet('sml_drill_v1', drillState);
+    renderDrill();
+  });
+
+  $('#drill-custom-input').addEventListener('input', (e) => {
+    const val = e.target.value.trim();
+    if (val) {
+      drillState.obj = val;
+      safeStorageSet('sml_drill_v1', drillState);
+      renderDrill();
+    }
+  });
+
+  $('#drill-reset-btn').addEventListener('click', () => {
+    drillState.done = {};
+    safeStorageSet('sml_drill_v1', drillState);
+    renderDrill();
+    showToast('已清空演练进度');
+  });
+
+  // Open Design Decisions
+  const decisions = safeStorageGet('sml_decisions_v1', { op: 'fixed', cap: 'strict' });
+
+  function renderDecisions() {
+    $$('#decision-op-seg .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.val === decisions.op));
+    $$('#decision-cap-seg .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.val === decisions.cap));
+  }
+
+  $('#decision-op-seg').addEventListener('click', (e) => {
+    const b = e.target.closest('.seg-btn');
+    if (!b) return;
+    decisions.op = b.dataset.val;
+    safeStorageSet('sml_decisions_v1', decisions);
+    renderDecisions();
+    showToast('已记录待确认项 01 立场');
+  });
+
+  $('#decision-cap-seg').addEventListener('click', (e) => {
+    const b = e.target.closest('.seg-btn');
+    if (!b) return;
+    decisions.cap = b.dataset.val;
+    safeStorageSet('sml_decisions_v1', decisions);
+    renderDecisions();
+    showToast('已记录待确认项 02 立场');
+  });
+
+  // Glossary Table
+  const glossary = [
+    ['大脑指令集 ISA / 空间运行时（Spatial Runtime）', '空间元认知语言 / 元语言内核', '剥离计算机体系结构隐喻，避免用工程术语冒充认知表征的正式定义'],
+    ['编译器 / 标准宏（Standard Macros）', '领域映射层 / 认知算子（Cognitive Operators）', '还原概念本质，避免“宏”“编译”引入多余的软件工程联想'],
+    ['工作记忆显存 / 渲染管线过载', '工作记忆容量 / 视觉细节挤占推理资源', '用准确、跨语境稳定的认知表述替代硬件比喻'],
+    ['止损底板', '不可穿透的终止平面（Base Case）', '清除金融交易领域的错位词汇（“止损”），对齐递归逻辑本义'],
+    ['透明硬玻璃罩', '透明刚性容器', '去除日常器物隐喻，保留“透明（可见）”与“刚性（硬约束）”的纯粹空间属性'],
+    ['三帧离散胶片', '三阶段离散关键帧', '剥离模拟摄影媒介隐喻，直指“离散状态跃迁节点”的本质'],
+    ['手机相机一键切换（0.5x / 1x / 3x）', '固定三档观察尺度（宏观全局 / 核心交互 / 局部剖面）', '清除消费电子设备比喻，使观察尺度定义具备跨场景自洽性'],
+    ['死指针 / 拐杖 / 工业白模 / 串台 / 翻车 / 无脑首选', '孤立符号 / 辅助工具 / 无纹理中性几何体 / 语义混淆 / 退化 / 优先默认', '剥离口语化表达与讨论语境中的情绪修饰词'],
+    ['具象（Concrete / Instantiate）', '具象（Concretize）', '统一动词词性与单一精确英文对应，避免双词混用造成歧义'],
+    ['受控变体（Variant）', '拓扑形态（Topology）', '消除“随意切换外观皮肤”的歧义，明确几何拓扑由逻辑属性 If-Then 唯一决定'],
+    ['编码通道（Channel）', '视觉通道（Visual Channel）', '剥离操作约束，收口为跨原语统一的 3 个可调视觉变量（量值 / 极性 / 可见度）'],
+    ['量级（Order of Magnitude）', '量值（Magnitude）', '避免中文“量级”偏向 10 倍数量级的歧义，统一指代连续标量大小、强度、高度或跨度'],
+    ['透明度（Transparency）', '可见度（Visibility：Visible ↔ Opaque）', '显式锚定白盒可见与黑盒封装两端，避免数值方向理解反转'],
+    ['灰白方块 / 半透明液柱', '方块（Block）/ 液槽（Fluid Column）/ 空槽（Placeholder Slot）', '从拓扑命名中剥离极性（灰白）与可见度（半透明），避免与视觉通道串义'],
+    ['红色阻尼箭头（向量变体）', '有向箭头（Directed Arrow · 唯一拓扑）+ 极性通道', '消除颜色极性在实体与向量间的身份冲突，向量不再拆红/蓝变体']
+  ];
+
+  function renderGlossary(query = '') {
+    const q = query.trim().toLowerCase();
+    const rows = glossary.filter(r => !q || r.some(cell => cell.toLowerCase().includes(q)));
+    $('#glossary-tbody').innerHTML = rows.length
+      ? rows.map(r => `
+        <tr>
+          <td class="strike">${r[0]}</td>
+          <td><strong>${r[1]}</strong></td>
+          <td style="color:var(--ink-2);">${r[2]}</td>
+        </tr>
+      `).join('')
+      : `<tr><td colspan="3" style="text-align:center;color:var(--ink-3);padding:20px;">未找到匹配的术语记录</td></tr>`;
+  }
+
+  $('#glossary-search').addEventListener('input', (e) => renderGlossary(e.target.value));
+
+  // ==================== INIT ====================
+  renderHeroScale('macro');
+  renderPathCompare('phonological');
+  renderLayerDetail('domain');
+  renderPrimitiveList();
+  renderPrimitiveWorkbench();
+  renderOpSelector();
+  renderOpStage();
+  renderLab();
+  renderDrill();
+  renderDecisions();
+  renderGlossary();
+})();
+</script>
+</body>
+</html>
